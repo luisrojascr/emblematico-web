@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { telHref, whatsappHref } from "../common";
 import { CopyButton } from "../CopyButton";
 import { displayTime } from "../time";
@@ -12,11 +14,14 @@ export function HospitalityTemplate({
   content: c,
   branding = true,
   reportHref,
+  journey,
 }: {
   name: string;
   content: HospitalityContent;
   branding?: boolean;
   reportHref?: string;
+  /** Personalized guest-journey block shown above the regular sections (guests with a stay). */
+  journey?: ReactNode;
 }) {
   const wifiShown = c.wifi.enabled && (c.wifi.network || c.wifi.password);
   const stayShown =
@@ -117,6 +122,8 @@ export function HospitalityTemplate({
       branding={branding}
       reportHref={reportHref}
     >
+      {journey}
+
       {whatsappShown ? (
         <ActionLink href={whatsappHref(c.whatsapp.phone, c.whatsapp.message)}>
           {isDefaultWhatsapp(c.whatsapp.label) ? (

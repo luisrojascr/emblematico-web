@@ -6,6 +6,7 @@ import { PageEditor } from "@/components/panel/PageEditor";
 import { PanelHeading } from "@/components/panel/PanelHeading";
 import { loadEntitlements } from "@/lib/panel/entitlements";
 import { loadPanelPage } from "@/lib/panel/load";
+import { STAYS_PREVIEW } from "@/lib/stays/flags";
 import { defaultContent, parsePageContent } from "@/lib/templates/registry";
 
 function noticeOf(value: string | string[] | undefined): string | undefined {
@@ -35,6 +36,7 @@ async function Editor({
         invalidDraft={!parsed}
         notice={noticeOf(query.aviso)}
         canTranslate={entitlements !== null && entitlements.plan !== "free"}
+        journeySettings={STAYS_PREVIEW}
       />
     </PanelHeading>
   );

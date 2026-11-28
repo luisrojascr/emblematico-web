@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { Database } from "@/lib/supabase/database.types";
 
 import { GeneralTemplate } from "./general/Template";
@@ -57,6 +59,7 @@ export function TemplateView({
   page,
   branding = true,
   reportHref,
+  journey,
 }: {
   name: string;
   page: PageContent;
@@ -64,6 +67,8 @@ export function TemplateView({
   branding?: boolean;
   /** "Reportar esta guía" link; only on the public page. */
   reportHref?: string;
+  /** Guest-journey block, only used by the hospitality template. */
+  journey?: ReactNode;
 }) {
   switch (page.templateKey) {
     case "hospitality":
@@ -73,6 +78,7 @@ export function TemplateView({
           content={page.content}
           branding={branding}
           reportHref={reportHref}
+          journey={journey}
         />
       );
     case "general":

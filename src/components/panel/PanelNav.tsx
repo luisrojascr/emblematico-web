@@ -5,15 +5,23 @@ import { usePathname } from "next/navigation";
 
 import { usePanelI18n } from "@/components/panel/PanelLanguageProvider";
 
-export function PanelNav({ businessId }: { businessId: string }) {
+export function PanelNav({
+  businessId,
+  stays = false,
+}: {
+  businessId: string;
+  /** Show the Estancias tab (hospitality guides, while stays are a preview). */
+  stays?: boolean;
+}) {
   const { t } = usePanelI18n();
   const pathname = usePathname();
   const base = `/panel/${businessId}`;
   const links = [
     { href: base, label: "Contenido de la guía" },
+    ...(stays ? [{ href: `${base}/estancias`, label: "Estancias" }] : []),
     { href: `${base}/vista-previa`, label: "Vista previa" },
     { href: `${base}/qr`, label: "Compartir y QR" },
-  ] as const;
+  ];
 
   return (
     <nav

@@ -117,3 +117,13 @@ export function whatsappHref(phone: string, message: string): string {
   const base = `https://wa.me/${phone}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** Waze deep link that starts navigation to a point. */
+export function wazeHref(lat: number, lng: number): string {
+  return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+}
+
+/** Google Maps link that shows a point. */
+export function mapsHref(lat: number, lng: number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
