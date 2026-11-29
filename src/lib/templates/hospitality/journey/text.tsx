@@ -101,6 +101,16 @@ export const JOURNEY_TEXT = {
     en: "Request sent. We will let you know by email.",
     fr: "Demande envoyée. Nous vous écrivons par courriel.",
   },
+  sendFailed: {
+    es: "No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbele a tu anfitrión.",
+    en: "We couldn't send your request. Try again or message your host.",
+    fr: "Impossible d'envoyer votre demande. Réessayez ou écrivez à votre hôte.",
+  },
+  sendRate: {
+    es: "Enviaste muchas solicitudes seguidas. Espera un rato o escríbele a tu anfitrión.",
+    en: "You sent many requests in a row. Wait a while or message your host.",
+    fr: "Vous avez envoyé beaucoup de demandes d'affilée. Patientez un peu ou écrivez à votre hôte.",
+  },
   quickTitle: { es: "Pide lo que necesites", en: "Ask for what you need", fr: "Demandez ce qu'il vous faut" },
   beforeLeaving: { es: "Antes de salir", en: "Before you leave", fr: "Avant de partir" },
   checkLights: {

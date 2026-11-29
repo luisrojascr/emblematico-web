@@ -25,6 +25,8 @@ import {
   RequestButton,
   RequestList,
   SheetButton,
+  type GuestRequest,
+  type SendRequest,
 } from "./JourneyRequests";
 import { accentStyle, cardClass, chipClass, outlineBtn, primaryBtn } from "./styles";
 import {
@@ -54,12 +56,18 @@ export function JourneyTop({
   stage,
   config,
   doorCode,
+  requests,
+  send,
 }: {
   stay: Stay;
   stage: StageOrAfter;
   config: JourneyConfig;
   /** Only passed once the stage allows it (see doorCodeVisible). */
   doorCode: string | null;
+  /** What the guest already asked for. */
+  requests?: GuestRequest[];
+  /** Sends a request to the host. Left out for the example stay. */
+  send?: SendRequest;
 }) {
   const tz = stay.timezone;
   const hero = Object.fromEntries(
@@ -150,6 +158,8 @@ export function JourneyTop({
         early: requestTimeOptions("early", stay),
         late: requestTimeOptions("late", stay),
       }}
+      initialRequests={requests}
+      send={send}
     >
       <StageSteps stage={stage} label={jt("stepsLabel", stay.language)} />
 

@@ -36,6 +36,7 @@ const DETAIL_FIELDS: readonly (keyof StayFormInput)[] = [
   "occasion_note",
   "email",
   "phone",
+  "door_code",
 ];
 
 /** Occasions in the order the host picks them; "other" reads as "nothing special". */
@@ -346,6 +347,22 @@ export function StayFormDialog({
                   className={panelInputClass}
                   value={values.occasion_note}
                   onChange={(e) => set("occasion_note", e.target.value)}
+                />
+              </Field>
+
+              <Field
+                id="stay-door_code"
+                label={t("Código de la puerta para esta estancia")}
+                hint={t("Opcional. Déjalo vacío para usar el de la propiedad.")}
+                error={errors.door_code}
+              >
+                <input
+                  {...input("door_code")}
+                  maxLength={40}
+                  autoComplete="off"
+                  className={`${panelInputClass} font-mono tracking-widest`}
+                  value={values.door_code}
+                  onChange={(e) => set("door_code", e.target.value)}
                 />
               </Field>
 

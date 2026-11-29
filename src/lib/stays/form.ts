@@ -37,6 +37,8 @@ export const stayFormSchema = z
         message: "Correo no válido",
       }),
     phone: whatsappPhone,
+    /** Only for this stay; empty uses the property's door code. */
+    door_code: text(40),
   })
   .superRefine((form, ctx) => {
     if (!DATE.test(form.check_in_date) || !DATE.test(form.check_out_date)) return;
@@ -85,6 +87,7 @@ export function blankStayForm(
     occasion_note: "",
     email: "",
     phone: "",
+    door_code: "",
   };
 }
 
@@ -103,6 +106,7 @@ export function stayToForm(stay: HostStay): StayFormInput {
     occasion_note: stay.occasionNote,
     email: stay.email,
     phone: stay.phone,
+    door_code: stay.doorCode,
   };
 }
 
@@ -121,5 +125,6 @@ export function formToStay(
     occasionNote: values.occasion_note,
     email: values.email,
     phone: values.phone,
+    doorCode: values.door_code,
   };
 }

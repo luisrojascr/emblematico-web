@@ -5,6 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { GeneralTemplate } from "./general/Template";
 import { generalContentSchema, type GeneralContent } from "./general/schema";
 import { HospitalityTemplate } from "./hospitality/Template";
+import type { GuideLanguage } from "./i18n";
 import {
   hospitalityContentSchema,
   type HospitalityContent,
@@ -60,6 +61,7 @@ export function TemplateView({
   branding = true,
   reportHref,
   journey,
+  guestLanguage,
 }: {
   name: string;
   page: PageContent;
@@ -69,6 +71,8 @@ export function TemplateView({
   reportHref?: string;
   /** Guest-journey block, only used by the hospitality template. */
   journey?: ReactNode;
+  /** The guest's language for a personal stay link (hospitality only). */
+  guestLanguage?: GuideLanguage;
 }) {
   switch (page.templateKey) {
     case "hospitality":
@@ -79,6 +83,7 @@ export function TemplateView({
           branding={branding}
           reportHref={reportHref}
           journey={journey}
+          guestLanguage={guestLanguage}
         />
       );
     case "general":

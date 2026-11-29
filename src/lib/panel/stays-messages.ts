@@ -11,12 +11,10 @@ export const PANEL_STAYS_TEXT: Readonly<Record<string, { en: string; fr: string 
       en: "Create a stay for each booking and send your guest their link: it greets them by name, shows them how to get there and the door code on arrival day, and lets them ask you for early check-in, late check-out or help.",
       fr: "Créez un séjour par réservation et envoyez son lien à votre voyageur : il l’accueille par son prénom, lui montre comment venir et le code de la porte le jour de l’arrivée, et lui permet de vous demander une arrivée anticipée, un départ tardif ou de l’aide.",
     },
-  "Vista de prueba.": { en: "Preview.", fr: "Aperçu." },
-  "Estas estancias y solicitudes son de ejemplo y los cambios se pierden al recargar. Muy pronto se guardarán de verdad.":
-    {
-      en: "These stays and requests are examples, and changes are lost when you reload. Soon they will be saved for real.",
-      fr: "Ces séjours et demandes sont des exemples, et les modifications sont perdues au rechargement. Bientôt, ils seront vraiment enregistrés.",
-    },
+  "No pudimos cargar las estancias. Recarga la página en un momento.": {
+    en: "We couldn’t load the stays. Reload the page in a moment.",
+    fr: "Impossible de charger les séjours. Rechargez la page dans un instant.",
+  },
   "+ Nueva estancia": { en: "+ New stay", fr: "+ Nouveau séjour" },
   "Aún no tienes estancias.": { en: "You don’t have any stays yet.", fr: "Vous n’avez encore aucun séjour." },
   Ahora: { en: "Now", fr: "En ce moment" },
@@ -153,11 +151,6 @@ export const PANEL_STAYS_TEXT: Readonly<Record<string, { en: string; fr: string 
   "Abrir WhatsApp": { en: "Open WhatsApp", fr: "Ouvrir WhatsApp" },
   "Copiar mensaje": { en: "Copy message", fr: "Copier le message" },
   "Mensaje copiado": { en: "Message copied", fr: "Message copié" },
-  "Vista de prueba: este enlace funcionará cuando las estancias se guarden. Para ver lo que verá tu huésped, usa “Ver como huésped”.":
-    {
-      en: "Preview: this link will work once stays are saved. To see what your guest will see, use “View as guest”.",
-      fr: "Aperçu : ce lien fonctionnera quand les séjours seront enregistrés. Pour voir ce que verra votre voyageur, utilisez « Voir comme le voyageur ».",
-    },
   "Solo sirve para esta estancia. El código de la puerta aparece el día de llegada.": {
     en: "It only works for this stay. The door code appears on arrival day.",
     fr: "Il ne sert que pour ce séjour. Le code de la porte apparaît le jour de l’arrivée.",
@@ -255,7 +248,11 @@ export const PANEL_STAYS_TEXT: Readonly<Record<string, { en: string; fr: string 
     en: "Private: it only appears in the personal link, from arrival day.",
     fr: "Privé : il n’apparaît que dans le lien personnel, à partir du jour d’arrivée.",
   },
-  "Ubicación guardada.": { en: "Location saved.", fr: "Emplacement enregistré." },
+  "Ubicación guardada. Publica la guía para que tus huéspedes la vean.": {
+    en: "Location saved. Publish the guide so your guests see it.",
+    fr: "Emplacement enregistré. Publiez le guide pour que vos voyageurs le voient.",
+  },
+  "Ir al editor": { en: "Go to the editor", fr: "Aller à l’éditeur" },
   "Ver la ubicación en Google Maps ↗": {
     en: "See the location in Google Maps ↗",
     fr: "Voir l’emplacement dans Google Maps ↗",
@@ -315,4 +312,38 @@ export const PANEL_STAYS_TEXT: Readonly<Record<string, { en: string; fr: string 
   "Fechas de la estancia": { en: "Stay dates", fr: "Dates du séjour" },
   Compartir: { en: "Share", fr: "Partager" },
   "Solo el enlace": { en: "Just the link", fr: "Le lien seul" },
+  // Per-stay door code
+  "Código de la puerta para esta estancia": {
+    en: "Door code for this stay",
+    fr: "Code de la porte pour ce séjour",
+  },
+  "Opcional. Déjalo vacío para usar el de la propiedad.": {
+    en: "Optional. Leave it empty to use the property’s code.",
+    fr: "Facultatif. Laissez-le vide pour utiliser celui du logement.",
+  },
+  // Saving
+  "No pudimos guardar los cambios. Inténtalo de nuevo.": {
+    en: "We couldn’t save the changes. Please try again.",
+    fr: "Impossible d’enregistrer les modifications. Réessayez.",
+  },
+  "No pudimos guardar la estancia de {name}. Vuelve a crearla; el enlace anterior no funciona.": {
+    en: "We couldn’t save {name}’s stay. Create it again; the previous link doesn’t work.",
+    fr: "Impossible d’enregistrer le séjour de {name}. Créez-le à nouveau ; le lien précédent ne fonctionne pas.",
+  },
+  "No encontramos esta estancia. Recarga la página.": {
+    en: "We couldn’t find this stay. Reload the page.",
+    fr: "Séjour introuvable. Rechargez la page.",
+  },
+  "No puedes cambiar estancias en esta guía. Revisa tu plan o el estado de la guía.": {
+    en: "You can’t change stays in this guide. Check your plan or the guide’s status.",
+    fr: "Vous ne pouvez pas modifier les séjours de ce guide. Vérifiez votre forfait ou l’état du guide.",
+  },
+  "Revisa las fechas de la estancia.": {
+    en: "Check the stay dates.",
+    fr: "Vérifiez les dates du séjour.",
+  },
+  "Esta solicitud ya fue respondida o ya no existe.": {
+    en: "This request was already answered or no longer exists.",
+    fr: "Cette demande a déjà reçu une réponse ou n’existe plus.",
+  },
 };

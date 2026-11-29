@@ -21,7 +21,6 @@ export function ShareDialog({
   link,
   previewHref,
   property,
-  sample,
   canShare,
   intro,
   onShared,
@@ -30,10 +29,9 @@ export function ShareDialog({
 }: {
   stay: HostStay;
   link: string;
-  /** Where "Ver como huésped" goes (the example stay until stays are stored). */
+  /** Where "Ver como huésped" goes: the guest's own page. */
   previewHref: string;
   property: string;
-  sample: boolean;
   /** The device has a share sheet (phones): "Compartir" becomes the main button. */
   canShare: boolean;
   /** Shown on top, e.g. right after the stay is created. */
@@ -184,11 +182,7 @@ export function ShareDialog({
           </button>
         </div>
         <p className="text-ink-soft text-xs">
-          {sample
-            ? t(
-                "Vista de prueba: este enlace funcionará cuando las estancias se guarden. Para ver lo que verá tu huésped, usa “Ver como huésped”.",
-              )
-            : t("Solo sirve para esta estancia. El código de la puerta aparece el día de llegada.")}
+          {t("Solo sirve para esta estancia. El código de la puerta aparece el día de llegada.")}
         </p>
       </div>
     </Dialog>

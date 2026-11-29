@@ -3,7 +3,7 @@ import type { Stay, StageOrAfter } from "./types";
 /** The departure stage starts the afternoon before check-out, at this local time. */
 const DEPARTURE_EVE_MINUTES = 15 * 60;
 /** The stay counts as over this long after the check-out time. */
-const CHECKOUT_GRACE_MINUTES = 6 * 60;
+export const CHECKOUT_GRACE_MINUTES = 6 * 60;
 
 type LocalMoment = { date: string; minutes: number };
 

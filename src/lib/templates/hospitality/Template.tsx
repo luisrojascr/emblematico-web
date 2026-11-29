@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { telHref, whatsappHref } from "../common";
 import { CopyButton } from "../CopyButton";
 import { displayTime } from "../time";
-import { T, isDefaultWelcome, isDefaultWhatsapp } from "../i18n";
+import { T, isDefaultWelcome, isDefaultWhatsapp, type GuideLanguage } from "../i18n";
 import { ActionLink, Card, PlainText, TemplateFrame } from "../ui";
 
 import { HostText } from "./HostText";
@@ -15,6 +15,7 @@ export function HospitalityTemplate({
   branding = true,
   reportHref,
   journey,
+  guestLanguage,
 }: {
   name: string;
   content: HospitalityContent;
@@ -22,6 +23,8 @@ export function HospitalityTemplate({
   reportHref?: string;
   /** Personalized guest-journey block shown above the regular sections (guests with a stay). */
   journey?: ReactNode;
+  /** The guest's language, when known (a stay): the guide opens in it instead of the host's. */
+  guestLanguage?: GuideLanguage;
 }) {
   const wifiShown = c.wifi.enabled && (c.wifi.network || c.wifi.password);
   const stayShown =
@@ -117,7 +120,7 @@ export function HospitalityTemplate({
       name={name}
       tagline={c.tagline ? h("tagline", c.tagline) : ""}
       theme={c.theme}
-      language={c.language}
+      language={guestLanguage ?? c.language}
       switcher
       branding={branding}
       reportHref={reportHref}
