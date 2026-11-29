@@ -138,6 +138,10 @@ export function JourneyTop({
     </section>
   );
 
+  // After the arrival day the code stays at hand for the rest of the stay: guests go out
+  // and come back. Without a code there is nothing to show (the locked card is for arrival).
+  const codeCard = doorCode ? doorCard : null;
+
   return (
     <JourneyRequestsProvider
       language={stay.language}
@@ -199,7 +203,12 @@ export function JourneyTop({
         </>
       ) : null}
 
-      {stage === "during" ? <QuickHelp /> : null}
+      {stage === "during" ? (
+        <>
+          <QuickHelp />
+          {codeCard}
+        </>
+      ) : null}
 
       {stage === "departure" ? (
         <>
@@ -215,6 +224,7 @@ export function JourneyTop({
               </>
             }
           />
+          {codeCard}
         </>
       ) : null}
 

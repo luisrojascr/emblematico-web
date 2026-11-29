@@ -26,7 +26,12 @@ import {
 } from "@/lib/templates/registry";
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const PRODUCTION = process.env.NODE_ENV === "production";
+/**
+ * The live site. Vercel previews run a production build too, but they are for review, like
+ * local development: same rule as STAYS_PREVIEW, so the Estancias panel's "Ver como huésped"
+ * opens the example stay of any property there.
+ */
+const PRODUCTION = process.env.VERCEL_ENV === "production";
 
 // One guest's personal guide: never indexed, and the token never leaks through Referer.
 export const metadata: Metadata = {
@@ -65,7 +70,7 @@ async function loadGuide(slug: string): Promise<Guide | null> {
     const page = parsePageContent(result.templateKey, result.content);
     return page ? { name: result.name, branding: result.branding, page, sample: false } : null;
   } catch (error) {
-    // Development only: keep the journey UI reviewable when the database is unreachable.
+    // Locally and on previews only: keep the journey UI reviewable when the database is unreachable.
     if (PRODUCTION) throw error;
     console.warn(
       "Guest journey: could not read the guide, showing the sample one instead.",

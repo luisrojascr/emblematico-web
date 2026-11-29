@@ -21,7 +21,8 @@ export const DEMO_GUIDE_SLUG = SITE.demoGuidePath.split("/").pop() ?? "";
 
 /**
  * The example stay must never show a made-up guest and door code on a real property.
- * In production it is only available on the demo guide; in development, on any guide.
+ * On the live site it is only available on the demo guide; locally and on Vercel
+ * previews, on any guide (`production` means the live site, not a production build).
  */
 export function isDemoAllowed(slug: string, production: boolean): boolean {
   return !production || slug === DEMO_GUIDE_SLUG;
