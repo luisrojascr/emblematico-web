@@ -58,7 +58,7 @@ export async function PanelHeading({
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl sm:text-3xl">{page.name}</h1>
+          <h1 className="text-2xl break-words sm:truncate sm:text-3xl">{page.name}</h1>
           <p className="mt-1 flex items-center gap-2 text-sm">
             <span
               aria-hidden="true"
@@ -78,7 +78,8 @@ export async function PanelHeading({
             href={publicUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={panelSecondaryButtonClass}
+            // On phones the button takes its own row, so the name is not cut off.
+            className={`${panelSecondaryButtonClass} w-full sm:w-auto`}
           >
             {t("Abrir guía ↗")}
           </a>

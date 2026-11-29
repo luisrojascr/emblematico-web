@@ -161,6 +161,7 @@ export const PANEL_TEXT: Readonly<Record<string, { en: string }>> =
     "Contenido de la guía": { en: "Guide content" },
     "Vista previa": { en: "Preview" },
     "Compartir y QR": { en: "Share and QR" },
+    Guía: { en: "Guide" },
     "Secciones del hospedaje": {
       en: "Property sections",
     },

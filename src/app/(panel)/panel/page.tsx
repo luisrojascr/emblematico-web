@@ -96,7 +96,7 @@ async function Home() {
               {t("Ver todos")}
             </Link>
           </div>
-          <ul className="grid grid-cols-[minmax(0,20rem)] justify-center gap-4 sm:grid-cols-[repeat(auto-fill,minmax(0,20rem))] sm:justify-start">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(0,20rem))]">
             {properties.slice(0, 6).map((property) => (
               <li key={property.id}>
                 <PropertyCard property={property} />

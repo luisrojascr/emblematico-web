@@ -51,7 +51,7 @@ export function PanelCardsSkeleton({ count = 3 }: { count?: number }) {
         <Skeleton className="h-8 w-56 max-w-full" />
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
-      <ul className="grid grid-cols-[minmax(0,20rem)] justify-center gap-4 sm:grid-cols-[repeat(auto-fill,minmax(0,20rem))] sm:justify-start">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(0,20rem))]">
         {Array.from({ length: count }, (_, i) => (
           <li key={i}>
             <CardSkeleton />

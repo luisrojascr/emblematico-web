@@ -61,9 +61,15 @@ h3 {
 }
 
 @layer base {
-  /* Quicksand se ve muy fina en peso normal: los títulos de marketing van en semibold. */
+  /* Quicksand looks very thin at normal weight: marketing headings are semibold. */
   .marketing-fonts :is(h1, h2, h3) {
     font-weight: 600;
+  }
+
+  /* Browsers give fieldsets min-width: min-content, so one long line (a truncated file
+     name, a link) widened the whole form past a phone screen. Let them shrink like a div. */
+  fieldset {
+    min-width: 0;
   }
 }
 

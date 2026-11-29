@@ -103,13 +103,13 @@ async function Settings({
   return (
     <PanelPage narrow title={t("Configuración")}>
       <div className="-mt-4 mb-8 flex items-center gap-4">
-        <span className="bg-teal flex size-14 items-center justify-center rounded-2xl text-lg font-bold text-white">
+        <span className="bg-teal flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white">
           {initials(name)}
         </span>
-        <div>
-          <p className="font-semibold">{name}</p>
+        <div className="min-w-0">
+          <p className="font-semibold break-words">{name}</p>
           {user.email ? (
-            <p className="text-ink-soft text-sm">{user.email}</p>
+            <p className="text-ink-soft text-sm break-all">{user.email}</p>
           ) : null}
         </div>
       </div>
@@ -119,7 +119,7 @@ async function Settings({
         <div className={`${panelCardClass} divide-cream-dark divide-y`}>
           <div className="p-5">
             <ProfileForm fullName={user.fullName ?? ""} />
-            <p className="text-ink-soft mt-3 text-xs">
+            <p className="text-ink-soft mt-3 text-xs break-words">
               {t(
                 "Tu correo ({email}) lo cambia el equipo de emblemático: escríbenos si lo necesitas.",
                 { email: user.email ?? "" },
