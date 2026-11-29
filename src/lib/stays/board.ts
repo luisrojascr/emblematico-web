@@ -5,8 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { hostRequestOf, hostStayOf, REQUEST_COLUMNS, STAY_COLUMNS } from "./records";
 import type { HostRequest, HostStay, StayBoard } from "./types";
 
-/** Latest requests shown in the panel; older ones are answered or gone with their stay. */
-const REQUEST_LIMIT = 200;
+/**
+ * Answered requests shown in the panel, newest first. Pending ones are always all loaded,
+ * however old, so the host can still answer them.
+ */
+const ANSWERED_LIMIT = 200;
 
 /**
  * The Estancias tab of one property, read with the member's session (RLS decides).
@@ -14,7 +17,7 @@ const REQUEST_LIMIT = 200;
  */
 export async function loadStayBoard(businessId: string): Promise<StayBoard | null> {
   const supabase = await createClient();
-  const [stays, requests, access] = await Promise.all([
+  const [stays, pending, answered, access] = await Promise.all([
     supabase
       .from("stays")
       .select(STAY_COLUMNS)
@@ -24,22 +27,29 @@ export async function loadStayBoard(businessId: string): Promise<StayBoard | nul
       .from("stay_requests")
       .select(REQUEST_COLUMNS)
       .eq("business_id", businessId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("stay_requests")
+      .select(REQUEST_COLUMNS)
+      .eq("business_id", businessId)
+      .neq("status", "pending")
       .order("created_at", { ascending: false })
-      .limit(REQUEST_LIMIT),
+      .limit(ANSWERED_LIMIT),
     supabase
       .from("property_access")
       .select("door_code")
       .eq("business_id", businessId)
       .maybeSingle(),
   ]);
-  const error = stays.error ?? requests.error ?? access.error;
+  const error = stays.error ?? pending.error ?? answered.error ?? access.error;
   if (error) {
     console.error("stay board read failed", error.code, error.message);
     return null;
   }
   return {
     stays: (stays.data ?? []).map(hostStayOf).filter((s): s is HostStay => s !== null),
-    requests: (requests.data ?? [])
+    requests: [...(pending.data ?? []), ...(answered.data ?? [])]
       .map(hostRequestOf)
       .filter((r): r is HostRequest => r !== null),
     doorCode: access.data?.door_code ?? "",

@@ -255,6 +255,9 @@ create table public.stay_requests (
 create index stay_requests_stay_idx on public.stay_requests (stay_id, created_at);
 create index stay_requests_business_idx on public.stay_requests (business_id, created_at desc);
 create index stay_requests_ip_idx on public.stay_requests (ip_hash, created_at);
+-- At most one open early check-in and one open late check-out per stay.
+create unique index stay_requests_open_time_idx on public.stay_requests (stay_id, kind)
+  where kind in ('early', 'late') and status in ('pending', 'approved');
 
 -- Members only answer a request: approve or decline it. The decision is stamped here.
 create function public.stay_requests_guard()
@@ -411,6 +414,8 @@ $$;
 -- time must fall before check-in or after check-out. A second early or late request
 -- while one is pending or approved returns the existing one (duplicate = true).
 -- Limits: 10 per stay per hour, 20 per IP per hour, 500 per hour in total.
+-- Calls run one at a time (transaction advisory lock), so concurrent requests cannot
+-- both pass the duplicate check or the limits before either inserts.
 -- ---------------------------------------------------------------------------
 create function public.create_stay_request(
   p_token text,
@@ -481,7 +486,14 @@ begin
        and v_time <= to_char(v.check_out_at at time zone v.timezone, 'HH24:MI') then
       raise exception 'late check-out must be after the check-out time' using errcode = '22023';
     end if;
+  end if;
 
+  -- One request at a time, site-wide, until this transaction ends: the duplicate check,
+  -- the three limits and the insert below then see every request committed before.
+  -- Requests are few (500 an hour at most), so the wait is negligible.
+  perform pg_advisory_xact_lock(hashtextextended('public.create_stay_request', 0));
+
+  if p_kind in ('early', 'late') then
     select r.id into v_existing
     from public.stay_requests r
     where r.stay_id = v.id and r.kind = p_kind and r.status in ('pending', 'approved')

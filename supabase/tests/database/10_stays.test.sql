@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(71);
+select plan(74);
 
 -- Fixtures -------------------------------------------------------------------
 -- s1: self-signup (Essential trial), owner of Casa Uno (early check-in offered for free)
@@ -181,10 +181,18 @@ select throws_ok($$ select * from public.create_stay_request('aaaaaaaaaaaaaaaaaa
   '42501', null, 'signed-in users cannot call create_stay_request directly');
 reset role;
 
+select ok(not exists (select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()),
+  'no request lock is held before the first request');
 select is((select duplicate from public.create_stay_request('aaaaaaaaaaaaaaaaaaa2', 'early', '13:00', 'Llegamos en bus', repeat('a', 64))), false,
   'the guest asks for an early check-in');
+select ok(exists (select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid() and granted),
+  'creating a request holds a lock until the transaction ends, so concurrent requests wait');
 select is((select duplicate from public.create_stay_request('aaaaaaaaaaaaaaaaaaa2', 'early', '12:00', '', repeat('a', 64))), true,
   'a second early check-in request returns the first one');
+select throws_ok($$
+  insert into public.stay_requests (stay_id, business_id, kind, requested_time, ip_hash)
+  select id, business_id, 'early', '12:00', repeat('a', 64) from public.stays where token = 'aaaaaaaaaaaaaaaaaaa2'
+$$, '23505', null, 'a stay cannot hold two open early check-in requests');
 select throws_ok($$ select * from public.create_stay_request('aaaaaaaaaaaaaaaaaaa2', 'late', '13:00', '', repeat('a', 64)) $$,
   '22023', 'request not offered', 'late check-out cannot be asked when the guide does not offer it');
 select throws_ok($$ select * from public.create_stay_request('aaaaaaaaaaaaaaaaaaa3', 'early', '16:00', '', repeat('a', 64)) $$,
