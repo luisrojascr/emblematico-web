@@ -6,6 +6,7 @@ import { mediaUrl } from "@/lib/catalog/media";
 import type { PanelPage } from "@/lib/panel/load";
 import { coverOf } from "@/lib/panel/overview";
 import { businessPublicUrl } from "@/lib/qr/render";
+import { STAYS_PREVIEW } from "@/lib/stays/flags";
 
 import { PanelNav } from "./PanelNav";
 import { panelSecondaryButtonClass } from "./ui";
@@ -85,7 +86,10 @@ export async function PanelHeading({
       </header>
 
       <div className="border-cream-dark mb-8 border-b">
-        <PanelNav businessId={page.id} />
+        <PanelNav
+          businessId={page.id}
+          stays={STAYS_PREVIEW && page.templateKey === "hospitality"}
+        />
       </div>
       {children}
     </div>

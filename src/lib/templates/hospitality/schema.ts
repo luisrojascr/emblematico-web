@@ -10,6 +10,7 @@ import {
   themeSchema,
   whatsappSection,
 } from "../common";
+import { parseCoordinates } from "@/lib/stays/location";
 
 /** One translated field: text, hash of the original it came from, hand-edited flag. */
 const translationEntry = z.object({
@@ -47,6 +48,42 @@ const minibarItem = z.object({
 const faqItem = z.object({
   question: requiredText(120),
   answer: text(500).default(""),
+});
+
+/** Whether the host offers early check-in or late check-out, and its price in USD. */
+const requestPolicy = z
+  .object({
+    mode: z.enum(["off", "free", "paid"]).default("off"),
+    price: z
+      .number({ error: "Escribe un precio en dólares" })
+      .min(0, "Escribe un precio en dólares")
+      .max(1000, "El precio máximo es $1000")
+      .default(0),
+  })
+  .refine((policy) => policy.mode !== "paid" || policy.price > 0, {
+    message: "Escribe un precio mayor que cero",
+    path: ["price"],
+  });
+
+/** A fresh object each time, so the two policies never share one default. */
+const offPolicy = () => ({ mode: "off" as const, price: 0 });
+
+/**
+ * Settings of the personal stay link (lib/stays). Everything here is public like the
+ * rest of the guide; the door code is private and is never stored in the content.
+ */
+const journeySchema = z.object({
+  early_check_in: requestPolicy.default(offPolicy),
+  late_check_out: requestPolicy.default(offPolicy),
+  /** The property's point as the host pasted it (coordinates or a Maps link). */
+  location: text(500)
+    .refine((value) => value === "" || parseCoordinates(value) !== null, {
+      message:
+        "No encontramos coordenadas. Pega dos números, por ejemplo 9.6460, -85.1700",
+    })
+    .default(""),
+  review_google_url: httpsUrl.default(""),
+  review_airbnb_url: httpsUrl.default(""),
 });
 
 export const hospitalityContentSchema = z.object({
@@ -145,6 +182,15 @@ export const hospitalityContentSchema = z.object({
     message: "",
     label: "Escribir por WhatsApp",
   }),
+  journey: journeySchema.default(() => ({
+    early_check_in: offPolicy(),
+    late_check_out: offPolicy(),
+    location: "",
+    review_google_url: "",
+    review_airbnb_url: "",
+  })),
 });
+
+export type JourneySettings = HospitalityContent["journey"];
 
 export type HospitalityContent = z.infer<typeof hospitalityContentSchema>;

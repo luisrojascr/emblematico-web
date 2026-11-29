@@ -59,7 +59,14 @@ export async function getPublicPage(slug: string): Promise<PublicPageResult> {
   const { data, error } = await createPublicClient().rpc("get_public_page", {
     p_slug: slug,
   });
-  if (error) throw new Error(`get_public_page failed: ${error.message}`);
+  if (error) {
+    // On network failures `message` is only "fetch failed"; `details` names the real cause
+    // ("Caused by: ... (ECONNREFUSED)"), so it goes into the error too.
+    const cause = /Caused by: [^\n]*/.exec(error.details ?? "")?.[0];
+    throw new Error(
+      `get_public_page failed: ${error.message}${cause ? ` | ${cause}` : ""}`,
+    );
+  }
   if (data === null) {
     cacheLife("hours");
     return { kind: "missing" };

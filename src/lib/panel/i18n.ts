@@ -1,5 +1,6 @@
 import { PANEL_EDITOR_TEXT } from "./editor-messages";
 import { PANEL_PLAN_TEXT } from "./plan-messages";
+import { PANEL_STAYS_TEXT } from "./stays-messages";
 
 export const PANEL_LANGUAGES = [
   { value: "en", label: "English" },
@@ -29,6 +30,7 @@ export const PANEL_TEXT: Readonly<Record<string, { en: string; fr: string }>> =
   {
     ...PANEL_EDITOR_TEXT,
     ...PANEL_PLAN_TEXT,
+    ...PANEL_STAYS_TEXT,
     "Idioma del panel": {
       en: "Dashboard language",
       fr: "Langue du tableau de bord",

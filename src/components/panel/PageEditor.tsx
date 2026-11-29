@@ -23,6 +23,7 @@ import { TEMPLATE_LABELS, type PageContent } from "@/lib/templates/registry";
 
 import { GeneralFields } from "./GeneralFields";
 import { HospitalityFields } from "./HospitalityFields";
+import { JourneyFields } from "./JourneyFields";
 import { PhonePreview } from "./PhonePreview";
 import { TranslationsSection } from "./TranslationsSection";
 import { ImageField, useImageSlot } from "./fields";
@@ -40,6 +41,7 @@ export function PageEditor({
   invalidDraft,
   notice,
   canTranslate = false,
+  journeySettings = false,
 }: {
   page: PanelPage;
   content: PageContent;
@@ -47,6 +49,8 @@ export function PageEditor({
   notice?: string;
   /** The owner's plan includes translations (any paid plan). */
   canTranslate?: boolean;
+  /** Show the guest journey settings (stays are still a preview, see STAYS_PREVIEW). */
+  journeySettings?: boolean;
 }) {
   switch (content.templateKey) {
     case "hospitality":
@@ -57,6 +61,7 @@ export function PageEditor({
           invalidDraft={invalidDraft}
           notice={notice}
           canTranslate={canTranslate}
+          journeySettings={journeySettings}
         />
       );
     case "general":
@@ -122,12 +127,14 @@ function HospitalityEditor({
   invalidDraft,
   notice,
   canTranslate,
+  journeySettings,
 }: {
   page: PanelPage;
   content: HospitalityContent;
   invalidDraft: boolean;
   notice?: string;
   canTranslate: boolean;
+  journeySettings: boolean;
 }) {
   const form = useForm<HospitalityContent>({
     resolver: zodResolver(
@@ -156,6 +163,9 @@ function HospitalityEditor({
       }
     >
       <HospitalityFields form={form} fullServices={canTranslate} />
+      {journeySettings ? (
+        <JourneyFields form={form} enabled={canTranslate} />
+      ) : null}
       <TranslationsSection
         form={form}
         businessId={page.id}
