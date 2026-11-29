@@ -5,7 +5,7 @@ import { HeroVideo } from "./HeroVideo";
 import { ArrowIcon, EditIcon, GlobeIcon, QrIcon } from "./icons";
 
 const BENEFITS = [
-  { label: "Español, inglés y francés", icon: <GlobeIcon /> },
+  { label: "Español e inglés", icon: <GlobeIcon /> },
   { label: "Sin app que instalar", icon: <QrIcon /> },
   { label: "Contenido editable", icon: <EditIcon /> },
 ] as const;

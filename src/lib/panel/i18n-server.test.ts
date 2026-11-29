@@ -16,7 +16,6 @@ describe("server dashboard language", () => {
   it.each([
     ["en", "en-US", "Settings"],
     ["es", "es-CR", "Configuración"],
-    ["fr", "fr-FR", "Paramètres"],
   ])(
     "renders the saved %s preference on the server",
     async (language, locale, heading) => {
@@ -29,7 +28,7 @@ describe("server dashboard language", () => {
     },
   );
 
-  it.each([undefined, { value: "de" }, { value: "<script>" }])(
+  it.each([undefined, { value: "de" }, { value: "fr" }, { value: "<script>" }])(
     "uses Spanish for a missing or invalid preference: %j",
     async (cookie) => {
       cookieValue.mockReturnValue(cookie);

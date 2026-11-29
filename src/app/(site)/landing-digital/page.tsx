@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Guía digital para huéspedes y panel editable",
   description:
-    "Manual digital para casas vacacionales y alojamientos: Wi-Fi, reglas, recomendaciones y servicios en español, inglés y francés, con un panel que editas tú.",
+    "Manual digital para casas vacacionales y alojamientos: Wi-Fi, reglas, recomendaciones y servicios en español e inglés, con un panel que editas tú.",
   alternates: { canonical: "/landing-digital" },
 };
 

@@ -21,10 +21,6 @@ describe("shareMessage", () => {
     const en = shareMessage("en", input);
     expect(en).toContain("Hi Ana!");
     expect(en).toContain("from December 12 to December 15");
-
-    const fr = shareMessage("fr", input);
-    expect(fr).toContain("Bonjour Ana !");
-    expect(fr).toContain("du 12 décembre au 15 décembre");
   });
 
   it("reads the dates in the property's time zone", () => {

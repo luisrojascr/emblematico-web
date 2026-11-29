@@ -23,7 +23,6 @@ import {
 const LANGUAGE_NAMES: Record<GuideLanguage, string> = {
   es: "Español",
   en: "English",
-  fr: "Français",
 };
 
 const STATUS_LABELS: Record<FieldStatus, string> = {
@@ -56,9 +55,8 @@ export function TranslationsSection({
   const { t } = usePanelI18n();
   const values = form.watch();
   const original = values.language;
-  const targets = GUIDE_LANGUAGES.filter((lang) => lang !== original);
-  const [picked, setPicked] = useState<GuideLanguage>(targets[0] ?? "en");
-  const tab = targets.includes(picked) ? picked : (targets[0] ?? "en");
+  // The guide is bilingual: the translation goes into the language the host did not write in.
+  const tab: GuideLanguage = GUIDE_LANGUAGES.find((lang) => lang !== original) ?? "en";
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -122,28 +120,9 @@ export function TranslationsSection({
         </div>
       ) : (
         <>
-          <div
-            role="tablist"
-            aria-label={t("Traducciones")}
-            className="bg-cream-dark/60 inline-flex gap-1 rounded-full p-1"
-          >
-            {targets.map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                role="tab"
-                aria-selected={lang === tab}
-                onClick={() => setPicked(lang)}
-                className={`min-h-10 rounded-full px-5 text-sm font-semibold transition-colors ${
-                  lang === tab
-                    ? "bg-white text-ink shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                {LANGUAGE_NAMES[lang]}
-              </button>
-            ))}
-          </div>
+          <p className="bg-cream-dark/60 inline-flex min-h-10 items-center rounded-full px-5 text-sm font-semibold">
+            {`${LANGUAGE_NAMES[original]} → ${LANGUAGE_NAMES[tab]}`}
+          </p>
 
           <div className="border-cream-dark space-y-3 rounded-2xl border bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

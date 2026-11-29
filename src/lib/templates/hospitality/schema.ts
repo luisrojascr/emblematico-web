@@ -12,6 +12,8 @@ import {
 } from "../common";
 import { parseCoordinates } from "@/lib/stays/location";
 
+import { GUIDE_LANGUAGES } from "../i18n";
+
 /** One translated field: text, hash of the original it came from, hand-edited flag. */
 const translationEntry = z.object({
   text: z.string().max(1500),
@@ -89,14 +91,21 @@ const journeySchema = z.object({
 export const hospitalityContentSchema = z.object({
   schema_version: z.literal(SCHEMA_VERSION).default(SCHEMA_VERSION),
   theme: themeSchema,
-  /** Language the host writes the guide in; the other two come from `translations`. */
-  language: z.enum(["es", "en", "fr"]).default("es"),
+  /**
+   * Language the host writes the guide in; the other one comes from `translations`.
+   * Guides saved while French was offered (until Nov 2026) open in Spanish, so they keep
+   * working until the host picks a language again.
+   */
+  language: z
+    .preprocess((value) => (value === "fr" ? "es" : value), z.enum(GUIDE_LANGUAGES))
+    .default("es"),
   tagline: text(140).default(""),
   /** Optional per-language copies of the host's text. Guests fall back to the original. */
   translations: z
     .object({
       es: translationBlock.optional(),
       en: translationBlock.optional(),
+      /** French copies saved before French was removed: kept on save, never shown. */
       fr: translationBlock.optional(),
     })
     .default({}),

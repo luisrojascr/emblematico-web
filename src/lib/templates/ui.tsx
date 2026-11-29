@@ -74,6 +74,7 @@ export function TemplateFrame({
   switcher,
   branding = true,
   reportHref,
+  journeyStage,
   children,
 }: {
   name: string;
@@ -81,12 +82,14 @@ export function TemplateFrame({
   theme: Theme;
   /** Initial guide language (the host's). */
   language?: GuideLanguage;
-  /** Shows the ES/EN/FR buttons (only templates with translated texts). */
+  /** Shows the ES/EN buttons (only templates with translated texts). */
   switcher?: boolean;
   /** "Página creada con emblemático" footer note. Paid plans remove it. */
   branding?: boolean;
   /** "Reportar esta guía" link, on every plan. Left out in the panel preview. */
   reportHref?: string;
+  /** Stage of the stay shown on a guest's personal link; sections of other stages hide. */
+  journeyStage?: string;
   children: ReactNode;
 }) {
   const style = {
@@ -98,6 +101,7 @@ export function TemplateFrame({
     <div
       style={style}
       data-guide-lang={language ?? "es"}
+      data-journey-stage={journeyStage}
       lang={language ?? "es"}
       className="bg-cream text-ink min-h-dvh"
     >
@@ -176,6 +180,7 @@ export function Card({
   collapsible,
   defaultOpen,
   icon,
+  stages,
 }: {
   title?: ReactNode;
   children: ReactNode;
@@ -184,11 +189,17 @@ export function Card({
   defaultOpen?: boolean;
   /** Icon shown on the tile of a collapsible section. */
   icon?: GuideIconName;
+  /**
+   * On a guest's personal link: the stages of the stay this section belongs to, space
+   * separated. CSS hides it while another stage is shown (see globals.css).
+   */
+  stages?: string;
 }) {
   if (collapsible && title) {
     // Closed: a square-ish tile in the 2-column grid. Open: full width.
     return (
       <details
+        data-stages={stages}
         open={defaultOpen}
         className="group open:col-span-2 min-w-0 rounded-2xl bg-white shadow-sm ring-1 ring-black/5"
       >
@@ -227,7 +238,7 @@ export function Card({
     );
   }
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+    <section data-stages={stages} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
       {title ? <h2 className="mb-3 text-xl">{title}</h2> : null}
       {children}
     </section>

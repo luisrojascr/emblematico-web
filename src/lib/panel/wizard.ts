@@ -10,11 +10,11 @@ import {
   hospitalityContentSchema,
   type HospitalityContent,
 } from "@/lib/templates/hospitality/schema";
+import { GUIDE_LANGUAGES } from "@/lib/templates/i18n";
 
 export const WIZARD_LANGUAGES = [
   { value: "es", label: "Español" },
   { value: "en", label: "English" },
-  { value: "fr", label: "Français" },
 ] as const;
 
 /** Secciones opcionales del paso 2. Solo las marcadas pasan a la guía. */
@@ -42,7 +42,7 @@ const sectionsSchema = z.object({
 /** Lo que el asistente de "Agregar hospedaje" recoge, en forma plana. */
 const wizardFields = z.object({
   name: requiredText(120),
-  language: z.enum(["es", "en", "fr"]).default("es"),
+  language: z.enum(GUIDE_LANGUAGES).default("es"),
   sections: sectionsSchema.default({
     welcome: false,
     wifi: false,

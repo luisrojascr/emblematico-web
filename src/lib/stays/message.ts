@@ -25,8 +25,6 @@ export function shareMessage(lang: GuideLanguage, input: MessageInput): string {
   switch (lang) {
     case "en":
       return `Hi ${first}! We're so glad to host you at ${property}. We made a guide just for your stay, from ${from} to ${to}: directions, how to get in, the Wi-Fi and anything you may need. Open it here: ${link}`;
-    case "fr":
-      return `Bonjour ${first} ! Nous sommes ravis de vous accueillir à ${property}. Nous avons préparé un guide rien que pour votre séjour, du ${from} au ${to} : l'itinéraire, l'accès au logement, le Wi-Fi et tout ce dont vous aurez besoin. Ouvrez-le ici : ${link}`;
     default:
       return `¡Hola, ${first}! Qué gusto recibirte en ${property}. Preparamos una guía solo para tu estadía, del ${from} al ${to}: cómo llegar, cómo entrar, el Wi-Fi y todo lo que necesites. Ábrela aquí: ${link}`;
   }

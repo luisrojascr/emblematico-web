@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import type { Stage } from "@/lib/stays/types";
+
 import { telHref, whatsappHref } from "../common";
 import { CopyButton } from "../CopyButton";
 import { displayTime } from "../time";
@@ -7,7 +9,47 @@ import { T, isDefaultWelcome, isDefaultWhatsapp, type GuideLanguage } from "../i
 import { ActionLink, Card, PlainText, TemplateFrame } from "../ui";
 
 import { HostText } from "./HostText";
+import { ShowWholeGuide } from "./journey/ShowWholeGuide";
 import type { HospitalityContent } from "./schema";
+
+type Section =
+  | "welcome"
+  | "wifi"
+  | "stay"
+  | "rules"
+  | "amenities"
+  | "recommendations"
+  | "tours"
+  | "wellness"
+  | "shopping"
+  | "emergency"
+  | "cleaning"
+  | "minibar"
+  | "taxi"
+  | "parking"
+  | "faq";
+
+/**
+ * On a guest's personal link, each section shows in the stages of the stay where it
+ * helps; "Ver toda la guía" brings back the rest. The public guide shows everything.
+ */
+const SECTION_STAGES: Record<Section, readonly Stage[]> = {
+  welcome: ["before", "arrival"],
+  wifi: ["arrival", "during"],
+  stay: ["before", "arrival", "departure"],
+  rules: ["before", "arrival"],
+  amenities: ["arrival", "during"],
+  recommendations: ["during"],
+  tours: ["during"],
+  wellness: ["during"],
+  shopping: ["during"],
+  emergency: ["before", "arrival", "during", "departure"],
+  cleaning: ["during", "departure"],
+  minibar: ["during", "departure"],
+  taxi: ["before", "during", "departure"],
+  parking: ["before", "arrival"],
+  faq: ["before"],
+};
 
 export function HospitalityTemplate({
   name,
@@ -15,6 +57,7 @@ export function HospitalityTemplate({
   branding = true,
   reportHref,
   journey,
+  journeyStage,
   guestLanguage,
 }: {
   name: string;
@@ -23,9 +66,13 @@ export function HospitalityTemplate({
   reportHref?: string;
   /** Personalized guest-journey block shown above the regular sections (guests with a stay). */
   journey?: ReactNode;
+  /** Stage of the stay the personal link opens on; left out after the stay (all sections). */
+  journeyStage?: Stage;
   /** The guest's language, when known (a stay): the guide opens in it instead of the host's. */
   guestLanguage?: GuideLanguage;
 }) {
+  const stagesOf = (section: Section) =>
+    journeyStage ? SECTION_STAGES[section].join(" ") : undefined;
   const wifiShown = c.wifi.enabled && (c.wifi.network || c.wifi.password);
   const stayShown =
     c.stay.enabled && (c.stay.check_in || c.stay.check_out || c.stay.notes);
@@ -124,6 +171,7 @@ export function HospitalityTemplate({
       switcher
       branding={branding}
       reportHref={reportHref}
+      journeyStage={journeyStage}
     >
       {journey}
 
@@ -140,6 +188,7 @@ export function HospitalityTemplate({
       {c.welcome.enabled && c.welcome.message ? (
         <Card
           icon="welcome"
+          stages={stagesOf("welcome")}
           title={
             isDefaultWelcome(c.welcome.title) ? (
               <T k="welcome" />
@@ -156,7 +205,7 @@ export function HospitalityTemplate({
 
       <div className="grid grid-cols-2 items-stretch gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
       {wifiShown ? (
-        <Card icon="wifi" title={<T k="wifi" />} collapsible>
+        <Card icon="wifi" stages={stagesOf("wifi")} title={<T k="wifi" />} collapsible>
           <dl className="space-y-2">
             {c.wifi.network ? (
               <div>
@@ -191,7 +240,7 @@ export function HospitalityTemplate({
       ) : null}
 
       {stayShown ? (
-        <Card icon="stay" title={<T k="stay" />} collapsible>
+        <Card icon="stay" stages={stagesOf("stay")} title={<T k="stay" />} collapsible>
           <dl className="grid grid-cols-2 gap-4">
             {c.stay.check_in ? (
               <div>
@@ -219,7 +268,7 @@ export function HospitalityTemplate({
       ) : null}
 
       {c.rules.enabled && c.rules.items.length > 0 ? (
-        <Card icon="rules" title={<T k="rules" />} collapsible>
+        <Card icon="rules" stages={stagesOf("rules")} title={<T k="rules" />} collapsible>
           <ul className="list-disc space-y-1.5 pl-5">
             {c.rules.items.map((rule, i) => (
               <li key={i}>{h(`rules.items.${i}`, rule)}</li>
@@ -229,7 +278,7 @@ export function HospitalityTemplate({
       ) : null}
 
       {c.amenities.enabled && c.amenities.items.length > 0 ? (
-        <Card icon="amenities" title={<T k="amenities" />} collapsible>
+        <Card icon="amenities" stages={stagesOf("amenities")} title={<T k="amenities" />} collapsible>
           <ul className="space-y-3">
             {c.amenities.items.map((item, i) => (
               <li key={i}>
@@ -244,7 +293,7 @@ export function HospitalityTemplate({
       ) : null}
 
       {c.recommendations.enabled && c.recommendations.items.length > 0 ? (
-        <Card icon="recommendations" title={<T k="recommendations" />} collapsible>
+        <Card icon="recommendations" stages={stagesOf("recommendations")} title={<T k="recommendations" />} collapsible>
           <ul className="divide-y divide-black/5">
             {c.recommendations.items.map((item, i) => (
               <li key={i} className="py-3 first:pt-0 last:pb-0">
@@ -277,37 +326,37 @@ export function HospitalityTemplate({
       ) : null}
 
       {c.tours.enabled && c.tours.items.length > 0 ? (
-        <Card icon="tours" title={<T k="tours" />} collapsible>
+        <Card icon="tours" stages={stagesOf("tours")} title={<T k="tours" />} collapsible>
           {places("tours", c.tours.items)}
         </Card>
       ) : null}
 
       {c.wellness.enabled && c.wellness.items.length > 0 ? (
-        <Card icon="wellness" title={<T k="wellness" />} collapsible>
+        <Card icon="wellness" stages={stagesOf("wellness")} title={<T k="wellness" />} collapsible>
           {places("wellness", c.wellness.items)}
         </Card>
       ) : null}
 
       {c.shopping.enabled && c.shopping.items.length > 0 ? (
-        <Card icon="shopping" title={<T k="shopping" />} collapsible>
+        <Card icon="shopping" stages={stagesOf("shopping")} title={<T k="shopping" />} collapsible>
           {places("shopping", c.shopping.items)}
         </Card>
       ) : null}
 
       {c.emergency.enabled && c.emergency.items.length > 0 ? (
-        <Card icon="emergency" title={<T k="emergency" />} collapsible>
+        <Card icon="emergency" stages={stagesOf("emergency")} title={<T k="emergency" />} collapsible>
           {contacts("emergency", c.emergency.items)}
         </Card>
       ) : null}
 
       {c.cleaning.enabled && c.cleaning.message ? (
-        <Card icon="cleaning" title={<T k="cleaning" />} collapsible>
+        <Card icon="cleaning" stages={stagesOf("cleaning")} title={<T k="cleaning" />} collapsible>
           <PlainText>{h("cleaning.message", c.cleaning.message)}</PlainText>
         </Card>
       ) : null}
 
       {c.minibar.enabled && c.minibar.items.length > 0 ? (
-        <Card icon="minibar" title={<T k="minibar" />} collapsible>
+        <Card icon="minibar" stages={stagesOf("minibar")} title={<T k="minibar" />} collapsible>
           <ul className="divide-y divide-black/5">
             {c.minibar.items.map((item, i) => (
               <li
@@ -334,19 +383,19 @@ export function HospitalityTemplate({
       ) : null}
 
       {c.taxi.enabled && c.taxi.items.length > 0 ? (
-        <Card icon="taxi" title={<T k="taxi" />} collapsible>
+        <Card icon="taxi" stages={stagesOf("taxi")} title={<T k="taxi" />} collapsible>
           {contacts("taxi", c.taxi.items)}
         </Card>
       ) : null}
 
       {c.parking.enabled && c.parking.items.length > 0 ? (
-        <Card icon="parking" title={<T k="parking" />} collapsible>
+        <Card icon="parking" stages={stagesOf("parking")} title={<T k="parking" />} collapsible>
           {places("parking", c.parking.items)}
         </Card>
       ) : null}
 
       {c.faq.enabled && c.faq.items.length > 0 ? (
-        <Card icon="faq" title={<T k="faq" />} collapsible>
+        <Card icon="faq" stages={stagesOf("faq")} title={<T k="faq" />} collapsible>
           <dl className="space-y-4">
             {c.faq.items.map((item, i) => (
               <div key={i}>
@@ -364,6 +413,8 @@ export function HospitalityTemplate({
         </Card>
       ) : null}
       </div>
+
+      {journeyStage ? <ShowWholeGuide /> : null}
     </TemplateFrame>
   );
 }

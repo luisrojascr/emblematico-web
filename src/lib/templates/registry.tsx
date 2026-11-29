@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { Stage } from "@/lib/stays/types";
 import type { Database } from "@/lib/supabase/database.types";
 
 import { GeneralTemplate } from "./general/Template";
@@ -61,6 +62,7 @@ export function TemplateView({
   branding = true,
   reportHref,
   journey,
+  journeyStage,
   guestLanguage,
 }: {
   name: string;
@@ -71,6 +73,8 @@ export function TemplateView({
   reportHref?: string;
   /** Guest-journey block, only used by the hospitality template. */
   journey?: ReactNode;
+  /** Stage the personal stay link opens on (hospitality only); left out after the stay. */
+  journeyStage?: Stage;
   /** The guest's language for a personal stay link (hospitality only). */
   guestLanguage?: GuideLanguage;
 }) {
@@ -83,6 +87,7 @@ export function TemplateView({
           branding={branding}
           reportHref={reportHref}
           journey={journey}
+          journeyStage={journeyStage}
           guestLanguage={guestLanguage}
         />
       );

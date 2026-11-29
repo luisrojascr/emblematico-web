@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { GUIDE_LANGUAGES } from "@/lib/templates/i18n";
+
 import { heroCopy } from "./occasions";
 import { OCCASIONS } from "./types";
 
@@ -20,7 +22,7 @@ describe("heroCopy", () => {
   it("has copy for every occasion, stage and language", () => {
     for (const occasion of OCCASIONS) {
       for (const stage of ["before", "arrival", "during", "departure", "after"] as const) {
-        for (const lang of ["es", "en", "fr"] as const) {
+        for (const lang of GUIDE_LANGUAGES) {
           const copy = heroCopy(stage, occasion, "Ana", lang);
           expect(copy.title.length).toBeGreaterThan(0);
           expect(copy.text.length).toBeGreaterThan(0);

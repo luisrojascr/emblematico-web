@@ -99,7 +99,7 @@ describe("the guest's guide", () => {
     check_in_at: "2026-12-12T21:00:00+00:00",
     check_out_at: "2026-12-15T17:00:00+00:00",
     guests: 2,
-    language: "fr",
+    language: "en",
     occasion: "couple",
     timezone: "America/Costa_Rica",
     door_code: "4821#",
@@ -108,7 +108,7 @@ describe("the guest's guide", () => {
 
   it("parses what get_stay_guide returns", () => {
     const guide = parseStayGuide(data);
-    expect(guide?.stay).toMatchObject({ guestName: "Ana María", language: "fr", occasion: "couple", occasionNote: "" });
+    expect(guide?.stay).toMatchObject({ guestName: "Ana María", language: "en", occasion: "couple", occasionNote: "" });
     expect(guide?.doorCode).toBe("4821#");
     expect(guide?.requests[0]).toMatchObject({ kind: "late", status: "approved" });
   });

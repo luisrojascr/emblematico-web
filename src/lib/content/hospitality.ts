@@ -37,8 +37,8 @@ export const FEATURES = [
     text: "Experiencias, desayunos y traslados que puedes ofrecer a tus huéspedes.",
   },
   {
-    title: "Contenido multilingüe",
-    text: "Español, inglés y francés para recibir a huéspedes de distintos países.",
+    title: "Contenido bilingüe",
+    text: "Español e inglés para recibir a huéspedes locales y extranjeros.",
   },
   {
     title: "Panel del anfitrión",
@@ -72,7 +72,7 @@ export const FAQ = [
   },
   {
     q: "¿En qué idiomas está la guía?",
-    a: "En español, inglés y francés.",
+    a: "En español e inglés.",
   },
   {
     q: "¿Debo poner claves o datos privados en la guía?",

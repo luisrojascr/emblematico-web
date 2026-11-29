@@ -117,6 +117,7 @@ async function StayJourney({ slug, token }: { slug: string; token: string }) {
         branding={result.branding}
         reportHref={`/reportar?guia=${slug}`}
         guestLanguage={stayGuide.stay.language}
+        journeyStage={stage === "after" ? undefined : stage}
         journey={
           <JourneyTop
             stay={stayGuide.stay}
@@ -172,6 +173,7 @@ async function DemoJourney({
         page={guide.page}
         branding={guide.branding}
         reportHref={`/reportar?guia=${slug}`}
+        journeyStage={stage === "after" ? undefined : stage}
         journey={
           <JourneyTop
             stay={stay}

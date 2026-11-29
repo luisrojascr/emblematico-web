@@ -73,9 +73,17 @@ h3 {
   font-family: var(--font-sans);
 }
 
-/* Guía del huésped: solo se ve el idioma elegido (ver src/lib/templates/i18n.tsx). */
+/* Guest guide: only the chosen language is visible (see src/lib/templates/i18n.tsx). */
 [data-guide-lang="es"] [data-l]:not([data-l="es"]),
-[data-guide-lang="en"] [data-l]:not([data-l="en"]),
-[data-guide-lang="fr"] [data-l]:not([data-l="fr"]) {
+[data-guide-lang="en"] [data-l]:not([data-l="en"]) {
+  display: none;
+}
+
+/* Personal stay link: only the sections of the stage being shown, until the guest asks
+   for the whole guide (see SECTION_STAGES in src/lib/templates/hospitality/Template.tsx). */
+[data-journey-stage="before"]:not([data-journey-all]) [data-stages]:not([data-stages~="before"]),
+[data-journey-stage="arrival"]:not([data-journey-all]) [data-stages]:not([data-stages~="arrival"]),
+[data-journey-stage="during"]:not([data-journey-all]) [data-stages]:not([data-stages~="during"]),
+[data-journey-stage="departure"]:not([data-journey-all]) [data-stages]:not([data-stages~="departure"]) {
   display: none;
 }

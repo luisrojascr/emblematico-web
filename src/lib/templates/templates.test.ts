@@ -148,6 +148,17 @@ describe("hospitality schema", () => {
       hospitalityContentSchema.safeParse({ schema_version: 2 }).success,
     ).toBe(false);
   });
+
+  it("opens a guide saved in French in Spanish and keeps its French copies", () => {
+    const fr = { "welcome.title": { text: "Bienvenue", src: "abc", edited: false } };
+    const parsed = hospitalityContentSchema.parse({
+      language: "fr",
+      translations: { fr },
+    });
+    expect(parsed.language).toBe("es");
+    expect(parsed.translations.fr).toEqual(fr);
+    expect(hospitalityContentSchema.safeParse({ language: "de" }).success).toBe(false);
+  });
 });
 
 describe("general schema", () => {

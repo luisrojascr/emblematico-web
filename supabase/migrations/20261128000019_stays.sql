@@ -55,7 +55,7 @@ create table public.stays (
   check_in_at timestamptz not null,
   check_out_at timestamptz not null,
   guests smallint not null default 2 check (guests between 1 and 30),
-  language text not null check (language in ('es', 'en', 'fr')),
+  language text not null check (language in ('es', 'en')),
   occasion text not null default 'other' check (occasion in (
     'birthday', 'couple', 'family', 'anniversary', 'honeymoon', 'friends', 'work', 'other'
   )),

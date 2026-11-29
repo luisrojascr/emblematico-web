@@ -27,7 +27,7 @@ export const POLICY_LABELS: Record<Exclude<PolicyMode, "paid">, string> = {
   free: "Gratis",
 };
 
-export const LANGUAGE_TAGS = { es: "ES", en: "EN", fr: "FR" } as const;
+export const LANGUAGE_TAGS = { es: "ES", en: "EN" } as const;
 
 /** Language names are written in their own language, so they are never translated. */
-export const LANGUAGE_NAMES = { es: "Español", en: "English", fr: "Français" } as const;
+export const LANGUAGE_NAMES = { es: "Español", en: "English" } as const;

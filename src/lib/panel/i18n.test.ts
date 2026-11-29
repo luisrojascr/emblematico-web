@@ -8,34 +8,30 @@ import {
 } from "./i18n";
 
 describe("dashboard language", () => {
-  it("accepts English, Spanish and French and falls back safely", () => {
+  it("accepts English and Spanish and falls back safely", () => {
     expect(PANEL_LANGUAGES.map((language) => language.value)).toEqual([
       "en",
       "es",
-      "fr",
     ]);
-    for (const language of ["en", "es", "fr"])
+    for (const language of ["en", "es"])
       expect(panelLanguage(language)).toBe(language);
-    for (const invalid of [undefined, null, "de", "EN", "fr-FR", "", {}])
+    // "fr" was offered until Nov 2026: a saved French preference opens in Spanish.
+    for (const invalid of [undefined, null, "de", "EN", "fr", "fr-FR", "", {}])
       expect(panelLanguage(invalid)).toBe("es");
   });
 
   it("translates navigation, forms and action feedback", () => {
     const en = panelTranslator("en");
-    const fr = panelTranslator("fr");
     expect(en("Mis hospedajes")).toBe("My properties");
-    expect(fr("Configuración")).toBe("Paramètres");
+    expect(en("Configuración")).toBe("Settings");
     expect(en("Guardar borrador")).toBe("Save draft");
-    expect(fr("Las contraseñas no coinciden.")).toBe(
-      "Les mots de passe ne correspondent pas.",
-    );
     expect(panelTranslator("es")("Mis hospedajes")).toBe("Mis hospedajes");
   });
 
   it("interpolates values literally and handles shared schema errors", () => {
     expect(
-      panelTranslator("fr")("Paso {step} de {total}", { step: 2, total: 3 }),
-    ).toBe("Étape 2 sur 3");
+      panelTranslator("en")("Paso {step} de {total}", { step: 2, total: 3 }),
+    ).toBe("Step 2 of 3");
     expect(panelTranslator("en")("Máximo 140 caracteres")).toBe(
       "Maximum 140 characters",
     );
@@ -50,21 +46,17 @@ describe("dashboard language", () => {
     expect(panelTranslator("en")("Crea tu\n primera guía")).toBe(
       "Create your first guide",
     );
-    expect(panelTranslator("fr")("  Casa Bahía · Guest Wi-Fi  ")).toBe(
+    expect(panelTranslator("en")("  Casa Bahía · Guest Wi-Fi  ")).toBe(
       "  Casa Bahía · Guest Wi-Fi  ",
     );
   });
 
-  it("has nonempty English and French translations for every message", () => {
+  it("has a nonempty English translation for every message", () => {
     for (const [source, translations] of Object.entries(PANEL_TEXT)) {
       expect(translations.en.trim(), source).not.toBe("");
-      expect(translations.fr.trim(), source).not.toBe("");
       const placeholders = (value: string) =>
         [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
       expect(placeholders(translations.en), source).toEqual(
-        placeholders(source),
-      );
-      expect(placeholders(translations.fr), source).toEqual(
         placeholders(source),
       );
     }

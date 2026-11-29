@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(70);
+select plan(71);
 
 -- Fixtures -------------------------------------------------------------------
 -- s1: self-signup (Essential trial), owner of Casa Uno (early check-in offered for free)
@@ -54,7 +54,7 @@ values ('81111111-1111-1111-1111-111111111111', 'aaaaaaaaaaaaaaaaaaa3', 'James',
         pg_temp.local_at(1, '15:00'), pg_temp.local_at(4, '11:00'), 'en');
 insert into public.stays (business_id, token, guest_name, check_in_at, check_out_at, language, door_code)
 values ('81111111-1111-1111-1111-111111111111', 'aaaaaaaaaaaaaaaaaaa7', 'Camille',
-        pg_temp.local_at(0, '15:00'), pg_temp.local_at(2, '11:00'), 'fr', ' 7777 ');
+        pg_temp.local_at(0, '15:00'), pg_temp.local_at(2, '11:00'), 'en', ' 7777 ');
 select throws_ok($$
   insert into public.stays (business_id, token, guest_name, check_in_at, check_out_at, language)
   values ('81111111-1111-1111-1111-111111111111', 'BAD-TOKEN', 'X', now(), now() + interval '1 day', 'es')
@@ -71,6 +71,10 @@ select throws_ok($$
   insert into public.stays (business_id, token, guest_name, check_in_at, check_out_at, language)
   values ('81111111-1111-1111-1111-111111111111', 'aaaaaaaaaaaaaaaaaab4', 'X', now(), now() + interval '92 days', 'es')
 $$, '23514', null, 'a stay cannot pass 90 nights');
+select throws_ok($$
+  insert into public.stays (business_id, token, guest_name, check_in_at, check_out_at, language)
+  values ('81111111-1111-1111-1111-111111111111', 'aaaaaaaaaaaaaaaaaab5', 'X', now(), now() + interval '1 day', 'fr')
+$$, '23514', null, 'only Spanish and English guides');
 select throws_ok($$
   insert into public.stays (business_id, token, guest_name, check_in_at, check_out_at, language)
   values ('81111111-1111-1111-1111-111111111111', 'aaaaaaaaaaaaaaaaaaa3', 'X', now(), now() + interval '1 day', 'es')
