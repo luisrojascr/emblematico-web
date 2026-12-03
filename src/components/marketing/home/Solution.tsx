@@ -29,7 +29,7 @@ export function Solution() {
             </span>
             <h3 className="text-2xl">La guía digital</h3>
             <p className="text-ink-soft">
-              Guía en español, inglés y francés. Se abre con la cámara, sin
+              Guía en español e inglés. Se abre con la cámara, sin
               instalar una app.
             </p>
           </div>

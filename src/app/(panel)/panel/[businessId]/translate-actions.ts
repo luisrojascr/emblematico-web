@@ -27,7 +27,7 @@ export type TranslateResult =
     }
   | { ok: false; message: string };
 
-const TARGETS = ["es", "en", "fr"] as const;
+const TARGETS = ["es", "en"] as const;
 
 /**
  * Translates the editor's current text into one language. It does not save:

@@ -1,7 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+
+import {
+  answerRequest,
+  createStay as createStayAction,
+  deleteStay as deleteStayAction,
+  markStayShared,
+  saveDoorCode as saveDoorCodeAction,
+  saveStayLocation,
+  setStayLanguage,
+  updateStay as updateStayAction,
+  type StayActionResult,
+} from "@/app/(panel)/panel/[businessId]/estancias/actions";
 
 import { usePanelI18n } from "@/components/panel/PanelLanguageProvider";
 import {
@@ -15,11 +28,13 @@ import { blankStayForm, formToStay, stayToForm, type StayFormValues } from "@/li
 import { groupStays, hostStatus, initials, stayNights } from "@/lib/stays/host";
 import { parseCoordinates } from "@/lib/stays/location";
 import { shareMessage } from "@/lib/stays/message";
-import type { HostRequest, StayBoard } from "@/lib/stays/sample";
 import { localMoment } from "@/lib/stays/stage";
+import { newStayToken } from "@/lib/stays/token";
 import {
   DEFAULT_TIMEZONE,
+  type HostRequest,
   type HostStay,
+  type StayBoard,
   type RequestPolicy,
   type RequestStatus,
   type StageOrAfter,
@@ -46,14 +61,6 @@ type DialogState =
   | null;
 
 type Toast = { text: string; action?: { label: string; onClick: () => void } };
-
-const TOKEN_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
-
-/** Random link token for a new example stay. Real tokens will come from the database. */
-function newToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => TOKEN_ALPHABET[byte % TOKEN_ALPHABET.length]).join("");
-}
 
 /** Clipboard write that also fails cleanly where the clipboard is unavailable (plain http). */
 function copyText(text: string): Promise<void> {
@@ -136,6 +143,7 @@ export function StaysBoard({
   lockedMessage?: string;
 }) {
   const { t, locale } = usePanelI18n();
+  const router = useRouter();
   const canShare = useCanShare();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const today = localMoment(now, DEFAULT_TIMEZONE).date;
@@ -152,6 +160,8 @@ export function StaysBoard({
   const [dialog, setDialog] = useState<DialogState>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [lastLanguage, setLastLanguage] = useState(defaults.language);
+  /** Saves of stays created in this visit; later changes to a stay wait for its save. */
+  const saving = useRef(new Map<string, Promise<boolean>>());
 
   useEffect(() => {
     if (!toast) return;
@@ -180,23 +190,75 @@ export function StaysBoard({
   const pendingCount = sortedRequests.filter((r) => r.status === "pending").length;
 
   const linkOf = (stay: HostStay) => `${guideUrl}/e/${stay.token}`;
-  const previewOf = (stay: HostStay) =>
-    `/negocio/${slug}/e/demo?etapa=${hostStatus(stay, now).stage}&ocasion=${stay.occasion}`;
+  const previewOf = (stay: HostStay) => `/negocio/${slug}/e/${stay.token}`;
 
   const updateStay = (id: string, change: (stay: HostStay) => HostStay) =>
     setStays((current) => current.map((stay) => (stay.id === id ? change(stay) : stay)));
-  const markShared = (id: string) =>
+
+  /**
+   * Sends a change to the server once the stay itself is saved, and undoes it on screen
+   * when the server refuses (the screen already shows it).
+   */
+  function persist(id: string, send: () => Promise<StayActionResult>, undo: () => void) {
+    const saved = saving.current.get(id) ?? Promise.resolve(true);
+    void saved
+      .then((ok) => (ok ? send() : null))
+      .then(
+        (result) => {
+          if (result && !result.ok) {
+            undo();
+            showToast(t(result.message));
+          }
+        },
+        () => {
+          undo();
+          showToast(t("No pudimos guardar los cambios. Inténtalo de nuevo."));
+        },
+      );
+  }
+
+  const markShared = (id: string) => {
+    const before = stayById.get(id)?.sharedAt ?? null;
     updateStay(id, (stay) => ({ ...stay, sharedAt: new Date().toISOString() }));
+    persist(
+      id,
+      () => markStayShared(businessId, id),
+      () => updateStay(id, (stay) => ({ ...stay, sharedAt: before })),
+    );
+  };
 
   function createStay(values: StayFormValues, action: CreateAction) {
     const stay = formToStay(values, {
       id: crypto.randomUUID(),
-      token: newToken(),
+      token: newStayToken(),
       timezone: DEFAULT_TIMEZONE,
       sharedAt: null,
     });
     setStays((current) => [...current, stay]);
     setLastLanguage(stay.language);
+    // Saved in the background: copying or sharing must happen inside this click.
+    const forget = () => {
+      setStays((current) => current.filter((s) => s.id !== stay.id));
+      setDialog((open) => (open && open.type !== "new" && open.id === stay.id ? null : open));
+      showToast(
+        t("No pudimos guardar la estancia de {name}. Vuelve a crearla; el enlace anterior no funciona.", {
+          name: stay.guestName,
+        }),
+      );
+    };
+    saving.current.set(
+      stay.id,
+      createStayAction(businessId, { id: stay.id, token: stay.token, form: values, sharedAt: null }).then(
+        (result) => {
+          if (!result.ok) forget();
+          return result.ok;
+        },
+        () => {
+          forget();
+          return false;
+        },
+      ),
+    );
     const name = firstName(stay.guestName);
     const openShare = (intro: string) => setDialog({ type: "share", id: stay.id, intro });
     const viewMessage = { label: t("Ver mensaje"), onClick: () => setDialog({ type: "share", id: stay.id }) };
@@ -233,9 +295,16 @@ export function StaysBoard({
   }
 
   function saveStay(id: string, values: StayFormValues) {
+    const before = stayById.get(id);
+    if (!before) return;
     updateStay(id, (stay) => formToStay(values, stay));
     setDialog(null);
     showToast(t("Estancia guardada."));
+    persist(
+      id,
+      () => updateStayAction(businessId, id, values),
+      () => updateStay(id, () => before),
+    );
   }
 
   function deleteStay(id: string) {
@@ -250,10 +319,19 @@ export function StaysBoard({
     ) {
       return;
     }
+    const removedRequests = requests.filter((r) => r.stayId === id);
     setStays((current) => current.filter((s) => s.id !== id));
     setRequests((current) => current.filter((r) => r.stayId !== id));
     setDialog(null);
     showToast(t("Estancia eliminada."));
+    persist(
+      id,
+      () => deleteStayAction(businessId, id),
+      () => {
+        setStays((current) => [...current, stay]);
+        setRequests((current) => [...current, ...removedRequests]);
+      },
+    );
   }
 
   function respond(request: HostRequest, status: Exclude<RequestStatus, "pending">) {
@@ -261,14 +339,31 @@ export function StaysBoard({
       current.map((r) => (r.id === request.id ? { ...r, status } : r)),
     );
     showToast(t(status === "approved" ? "Solicitud aprobada." : "Solicitud rechazada."));
+    persist(
+      request.stayId,
+      () => answerRequest(businessId, request.id, status),
+      () =>
+        setRequests((current) =>
+          current.map((r) => (r.id === request.id ? { ...r, status: request.status } : r)),
+        ),
+    );
   }
 
   function saveDoorCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const code = doorDraft.trim();
+    const before = doorCode;
     setDoorCode(code);
     setDoorDraft(code);
     showToast(t(code ? "Código guardado." : "Código borrado."));
+    persist(
+      "door-code",
+      () => saveDoorCodeAction(businessId, code),
+      () => {
+        setDoorCode(before);
+        setDoorDraft(before);
+      },
+    );
   }
 
   function saveLocation(event: FormEvent<HTMLFormElement>) {
@@ -279,8 +374,20 @@ export function StaysBoard({
       return;
     }
     setLocationError("");
+    const before = location;
     setLocation(value);
-    showToast(t("Ubicación guardada."));
+    showToast(t("Ubicación guardada. Publica la guía para que tus huéspedes la vean."), {
+      label: t("Ir al editor"),
+      onClick: () => router.push(`/panel/${businessId}#experiencia-huesped`),
+    });
+    persist(
+      "location",
+      () => saveStayLocation(businessId, value),
+      () => {
+        setLocation(before);
+        setLocationDraft(before);
+      },
+    );
   }
 
   const policyText = (policy: RequestPolicy) =>
@@ -403,12 +510,6 @@ export function StaysBoard({
 
   return (
     <div className="space-y-6">
-      <p className="border-sand/60 bg-sand/15 rounded-2xl border px-4 py-3 text-sm">
-        <strong>{t("Vista de prueba.")}</strong>{" "}
-        {t(
-          "Estas estancias y solicitudes son de ejemplo y los cambios se pierden al recargar. Muy pronto se guardarán de verdad.",
-        )}
-      </p>
       {lockedMessage ? (
         <p role="status" className="text-sm text-red-700">
           {lockedMessage}
@@ -697,13 +798,19 @@ export function StaysBoard({
           link={linkOf(current)}
           previewHref={previewOf(current)}
           property={property}
-          sample
           canShare={canShare}
           intro={dialog.intro}
           onShared={() => markShared(current.id)}
           onLanguage={(language) => {
-            updateStay(current.id, (stay) => ({ ...stay, language }));
+            const before = current.language;
+            const id = current.id;
+            updateStay(id, (stay) => ({ ...stay, language }));
             setLastLanguage(language);
+            persist(
+              id,
+              () => setStayLanguage(businessId, id, language),
+              () => updateStay(id, (stay) => ({ ...stay, language: before })),
+            );
           }}
           onClose={() => setDialog(null)}
         />

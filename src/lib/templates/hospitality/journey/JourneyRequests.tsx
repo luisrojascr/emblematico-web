@@ -13,13 +13,21 @@ import {
 
 import { formatUsd } from "@/lib/plans";
 import { HELP_KINDS, type RequestKind } from "@/lib/stays/requests";
-import type { RequestPolicy } from "@/lib/stays/types";
+import type { RequestPolicy, RequestStatus } from "@/lib/stays/types";
 import type { GuideLanguage } from "@/lib/templates/i18n";
 
 import { accentStyle, cardClass, chipClass, outlineBtn, primaryBtn } from "./styles";
-import { JT, REQUEST_TITLE, formatHm } from "./text";
+import { JT, REQUEST_TITLE, formatHm, type JourneyTextKey } from "./text";
 
-type GuestRequest = { id: number; kind: RequestKind; time: string };
+/** A request as the guest sees it. `time` is empty for help requests. */
+export type GuestRequest = { id: string; kind: RequestKind; time: string; status: RequestStatus };
+
+/** Sends one request to the host; the result says why it failed, if it did. */
+export type SendRequest = (
+  kind: RequestKind,
+  time: string,
+  note: string,
+) => Promise<{ ok: true } | { ok: false; error: "rate" | "failed" }>;
 type Sheet = "help" | RequestKind;
 
 type RequestsApi = {
@@ -38,16 +46,24 @@ function useRequests(): RequestsApi {
 
 const TOAST_MS = 3200;
 
+const STATUS_TONE: Record<RequestStatus, string> = {
+  pending: "bg-amber-100 text-amber-900",
+  approved: "bg-emerald-100 text-emerald-900",
+  declined: "bg-black/5 text-ink-soft",
+};
+
 /**
  * Holds the guest's requests and renders the request sheet and confirmation toast.
  * The server-rendered journey blocks go in `children`; the buttons below talk to it.
- * Requests live in memory only until the database exists.
+ * Without `send` (the example stay) requests only live in memory.
  */
 export function JourneyRequestsProvider({
   children,
   policies,
   timeOptions,
   language,
+  initialRequests = [],
+  send,
 }: {
   children: ReactNode;
   /** Early check-in and late check-out terms; other requests are always free. */
@@ -56,10 +72,14 @@ export function JourneyRequestsProvider({
   timeOptions: Partial<Record<RequestKind, string[]>>;
   /** Language of the stay, for the few texts that cannot switch with CSS (select options). */
   language: GuideLanguage;
+  /** What the guest already asked for, from earlier visits. */
+  initialRequests?: GuestRequest[];
+  send?: SendRequest;
 }) {
-  const [requests, setRequests] = useState<GuestRequest[]>([]);
+  const [requests, setRequests] = useState<GuestRequest[]>(initialRequests);
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [toastOn, setToastOn] = useState(false);
+  const [toast, setToast] = useState<JourneyTextKey | null>(null);
+  const toastOn = toast !== null;
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Element that opened the sheet, focused again when it closes. */
   const opener = useRef<HTMLElement | null>(null);
@@ -69,7 +89,7 @@ export function JourneyRequestsProvider({
       opener.current = document.activeElement;
     }
     // A confirmation left over from the last request must not sit on top of the new sheet.
-    setToastOn(false);
+    setToast(null);
     setSheet(next);
   }, []);
 
@@ -102,21 +122,40 @@ export function JourneyRequestsProvider({
     [],
   );
 
+  const showToast = useCallback((key: JourneyTextKey) => {
+    setToast(key);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
+  }, []);
+
   const submit = useCallback(
-    (kind: RequestKind, time: string) => {
-      setRequests((current) => [...current, { id: current.length + 1, kind, time }]);
+    (kind: RequestKind, time: string, note: string) => {
+      const id = crypto.randomUUID();
+      setRequests((current) => [...current, { id, kind, time, status: "pending" }]);
       close();
-      setToastOn(true);
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToastOn(false), TOAST_MS);
+      showToast("sentToast");
+      if (!send) return;
+      // Shown at once; taken back if the host never gets it.
+      const undo = (key: JourneyTextKey) => {
+        setRequests((current) => current.filter((request) => request.id !== id));
+        showToast(key);
+      };
+      send(kind, time, note).then(
+        (result) => {
+          if (!result.ok) undo(result.error === "rate" ? "sendRate" : "sendFailed");
+        },
+        () => undo("sendFailed"),
+      );
     },
-    [close],
+    [close, send, showToast],
   );
 
   const api = useMemo<RequestsApi>(
     () => ({
       requests,
-      isRequested: (kind) => requests.some((request) => request.kind === kind),
+      // A declined request can be asked again (another time may work).
+      isRequested: (kind) =>
+        requests.some((request) => request.kind === kind && request.status !== "declined"),
       open,
     }),
     [requests, open],
@@ -129,7 +168,7 @@ export function JourneyRequestsProvider({
         role="status"
         className={`pointer-events-none fixed inset-x-4 bottom-20 z-50 mx-auto max-w-xl rounded-2xl bg-black px-4 py-3 text-sm text-white shadow-lg transition-opacity motion-reduce:transition-none ${toastOn ? "opacity-100" : "opacity-0"}`}
       >
-        {toastOn ? <JT k="sentToast" /> : null}
+        {toast ? <JT k={toast} /> : null}
       </div>
       {sheet ? (
         <RequestSheet
@@ -220,12 +259,16 @@ export function RequestList() {
                   <span className="text-ink-soft font-normal"> · {request.time}</span>
                 ) : null}
               </p>
-              <p className="text-ink-soft text-sm">
-                <JT k="pendingHint" />
-              </p>
+              {request.status === "pending" ? (
+                <p className="text-ink-soft text-sm">
+                  <JT k="pendingHint" />
+                </p>
+              ) : null}
             </div>
-            <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
-              <JT k="pending" />
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[request.status]}`}
+            >
+              <JT k={request.status} />
             </span>
           </li>
         ))}
@@ -267,7 +310,7 @@ function RequestSheet({
   language: GuideLanguage;
   onPick: (kind: RequestKind) => void;
   onClose: () => void;
-  onSubmit: (kind: RequestKind, time: string) => void;
+  onSubmit: (kind: RequestKind, time: string, note: string) => void;
 }) {
   const [time, setTime] = useState(times[0] ?? "");
   const panel = useRef<HTMLDivElement>(null);
@@ -320,7 +363,8 @@ function RequestSheet({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              onSubmit(sheet, time);
+              const note = new FormData(event.currentTarget).get("note");
+              onSubmit(sheet, time, typeof note === "string" ? note.trim() : "");
             }}
           >
             <h2 id="journey-sheet-title" className="text-xl">

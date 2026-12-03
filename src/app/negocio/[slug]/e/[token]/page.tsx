@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getPublicPage } from "@/lib/pages/public";
@@ -16,14 +16,19 @@ import {
   parseDemoOccasion,
   parseDemoStage,
 } from "@/lib/stays/demo";
-import { doorCodeVisible } from "@/lib/stays/stage";
+import { getStayGuide } from "@/lib/stays/guide";
+import type { StayGuide } from "@/lib/stays/records";
+import { computeStage, doorCodeVisible } from "@/lib/stays/stage";
 import { OCCASIONS, type Occasion, type StageOrAfter } from "@/lib/stays/types";
+import type { GuestRequest } from "@/lib/templates/hospitality/journey/JourneyRequests";
 import { JourneyTop } from "@/lib/templates/hospitality/journey/JourneyTop";
 import {
   TemplateView,
   parsePageContent,
   type PageContent,
 } from "@/lib/templates/registry";
+
+import { sendStayRequest } from "./actions";
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /**
@@ -86,11 +91,69 @@ async function JourneyContent({
   searchParams,
 }: PageProps<"/negocio/[slug]/e/[token]">) {
   const { slug, token } = await params;
-  const query = await searchParams;
-
   if (slug.length < 3 || slug.length > 60 || !SLUG_PATTERN.test(slug)) notFound();
-  // Only the example stay exists until stays are stored in the database.
-  if (token !== DEMO_TOKEN || !isDemoAllowed(slug, PRODUCTION)) notFound();
+  if (token === DEMO_TOKEN) return <DemoJourney slug={slug} query={await searchParams} />;
+  return <StayJourney slug={slug} token={token} />;
+}
+
+/** A real guest's guide: their stay, read by the token of their link. */
+async function StayJourney({ slug, token }: { slug: string; token: string }) {
+  const stayGuide = await getStayGuide(token);
+  if (!stayGuide) notFound();
+  // The property changed its address: send the guest to the current one.
+  if (stayGuide.slug !== slug) redirect(`/negocio/${stayGuide.slug}/e/${token}`);
+
+  const result = await getPublicPage(slug);
+  if (result.kind !== "page") notFound();
+  const page = parsePageContent(result.templateKey, result.content);
+  if (!page || page.templateKey !== "hospitality") notFound();
+
+  const stage = computeStage(stayGuide.stay, new Date());
+  return (
+    <>
+      <TemplateView
+        name={result.name}
+        page={page}
+        branding={result.branding}
+        reportHref={`/reportar?guia=${slug}`}
+        guestLanguage={stayGuide.stay.language}
+        journeyStage={stage === "after" ? undefined : stage}
+        journey={
+          <JourneyTop
+            stay={stayGuide.stay}
+            stage={stage}
+            config={journeyConfigOf(page.content.journey)}
+            doorCode={doorCodeVisible(stage) ? stayGuide.doorCode : null}
+            requests={guestRequestsOf(stayGuide)}
+            send={sendStayRequest.bind(null, token)}
+          />
+        }
+      />
+      {/* Room for the pinned help button, so it never covers the end of the page. */}
+      {stage !== "after" ? <div aria-hidden="true" className="bg-cream h-20" /> : null}
+    </>
+  );
+}
+
+/** The guest's earlier requests, oldest first like the ones sent from the page. */
+function guestRequestsOf(guide: StayGuide): GuestRequest[] {
+  return guide.requests.map((r, index) => ({
+    id: `${r.kind}-${r.createdAt}-${index}`,
+    kind: r.kind,
+    time: r.time ?? "",
+    status: r.status,
+  }));
+}
+
+/** The example stay, with a bar to switch stage and occasion while reviewing the design. */
+async function DemoJourney({
+  slug,
+  query,
+}: {
+  slug: string;
+  query: Awaited<PageProps<"/negocio/[slug]/e/[token]">["searchParams"]>;
+}) {
+  if (!isDemoAllowed(slug, PRODUCTION)) notFound();
 
   const guide = await loadGuide(slug);
   if (!guide || guide.page.templateKey !== "hospitality") notFound();
@@ -110,6 +173,7 @@ async function JourneyContent({
         page={guide.page}
         branding={guide.branding}
         reportHref={`/reportar?guia=${slug}`}
+        journeyStage={stage === "after" ? undefined : stage}
         journey={
           <JourneyTop
             stay={stay}

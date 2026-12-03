@@ -4,18 +4,16 @@ import "server-only";
  * Minimal DeepL client. Needs DEEPL_API_KEY on the server. Free keys end in
  * ":fx" and use a different host than Pro keys.
  */
-export type TranslationLanguage = "es" | "en" | "fr";
+export type TranslationLanguage = "es" | "en";
 
 const TARGET_CODES: Record<TranslationLanguage, string> = {
   es: "ES",
   en: "EN-US",
-  fr: "FR",
 };
 
 const SOURCE_CODES: Record<TranslationLanguage, string> = {
   es: "ES",
   en: "EN",
-  fr: "FR",
 };
 
 /** DeepL accepts at most 50 texts per request. */

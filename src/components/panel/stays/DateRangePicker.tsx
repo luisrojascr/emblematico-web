@@ -9,6 +9,8 @@ import { addDays } from "@/lib/stays/time";
 
 /** A known Sunday, to name the weekdays in the panel language. */
 const A_SUNDAY = "2026-11-29";
+/** Weeks start on Sunday, as on calendars in Costa Rica and the US. */
+const WEEK_START = 0;
 
 function utc(date: string): Date {
   return new Date(`${date}T00:00:00Z`);
@@ -40,8 +42,7 @@ export function DateRangePicker({
   min: string;
   describedBy?: string;
 }) {
-  const { t, locale, language } = usePanelI18n();
-  const weekStart = language === "fr" ? 1 : 0;
+  const { t, locale } = usePanelI18n();
   const [month, setMonth] = useState((value.start || today).slice(0, 7));
   const [focus, setFocus] = useState(value.start || today);
   const [hover, setHover] = useState("");
@@ -54,7 +55,7 @@ export function DateRangePicker({
     grid.current?.querySelector<HTMLButtonElement>(`[data-date="${focus}"]`)?.focus();
   }, [focus, month]);
 
-  const days = monthGrid(month, weekStart);
+  const days = monthGrid(month, WEEK_START);
   // The focusable day must be in the visible month.
   const tabDay = focus.startsWith(month) ? focus : `${month}-01`;
   const end = value.end || (value.start && hover > value.start ? hover : "");
@@ -144,7 +145,7 @@ export function DateRangePicker({
         <div className="text-ink-soft grid grid-cols-7 text-center text-xs font-semibold" aria-hidden="true">
           {Array.from({ length: 7 }, (_, i) => (
             <span key={i} className="py-1" suppressHydrationWarning>
-              {weekday.format(utc(addDays(A_SUNDAY, weekStart + i)))}
+              {weekday.format(utc(addDays(A_SUNDAY, WEEK_START + i)))}
             </span>
           ))}
         </div>

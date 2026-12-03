@@ -10,9 +10,9 @@ import { loadEntitlements } from "@/lib/panel/entitlements";
 import { getPanelI18n } from "@/lib/panel/i18n-server";
 import { loadPanelPage } from "@/lib/panel/load";
 import { businessPublicUrl } from "@/lib/qr/render";
+import { loadStayBoard } from "@/lib/stays/board";
 import { journeyConfigOf } from "@/lib/stays/config";
 import { STAYS_PREVIEW } from "@/lib/stays/flags";
-import { buildSampleBoard } from "@/lib/stays/sample";
 import { defaultContent, parsePageContent } from "@/lib/templates/registry";
 import { toTime24 } from "@/lib/templates/time";
 
@@ -51,6 +51,16 @@ async function Stays({ id }: { id: string }) {
     checkOut: toTime24(content.stay.check_out) ?? "11:00",
   };
   const config = journeyConfigOf(content.journey);
+  const board = await loadStayBoard(page.id);
+  if (!board) {
+    return (
+      <PanelHeading page={page} wide>
+        <p role="alert" className={`${panelCardClass} max-w-2xl p-6 text-red-700`}>
+          {t("No pudimos cargar las estancias. Recarga la página en un momento.")}
+        </p>
+      </PanelHeading>
+    );
+  }
   const now = new Date();
   const canEdit = page.status === "active" && !page.pausedByPlan;
 
@@ -61,7 +71,7 @@ async function Stays({ id }: { id: string }) {
         slug={page.slug}
         property={page.name}
         guideUrl={businessPublicUrl(page.slug)}
-        initial={buildSampleBoard(now, times)}
+        initial={board}
         now={now.toISOString()}
         defaults={{ ...times, language: content.language }}
         summary={{

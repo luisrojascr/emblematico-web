@@ -1,5 +1,7 @@
 import type { GuideLanguage } from "@/lib/templates/i18n";
 
+import type { RequestKind } from "./requests";
+
 /** Journey stages a guest goes through, in order. */
 export const STAGES = ["before", "arrival", "during", "departure"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -71,7 +73,30 @@ export type HostStay = Stay & {
   phone: string;
   /** When the host last copied or shared the link; null while it is still to send. */
   sharedAt: string | null;
+  /** Door code for this stay only; empty to use the property's code. */
+  doorCode: string;
 };
 
 export const REQUEST_STATUSES = ["pending", "approved", "declined"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+/** A guest's request as the host sees it in the panel. */
+export type HostRequest = {
+  id: string;
+  stayId: string;
+  kind: RequestKind;
+  /** Local "HH:MM" for early check-in and late check-out. */
+  time: string | null;
+  note: string;
+  /** ISO instant. */
+  createdAt: string;
+  status: RequestStatus;
+};
+
+/** Everything the Estancias tab starts from. */
+export type StayBoard = {
+  stays: HostStay[];
+  requests: HostRequest[];
+  /** The property's door code; empty when the host has not set one. */
+  doorCode: string;
+};

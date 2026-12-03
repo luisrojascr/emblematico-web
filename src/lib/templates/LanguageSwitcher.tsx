@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import { GUIDE_LANGUAGES, type GuideLanguage } from "./i18n";
 
-/** Botones ES/EN/FR: cambian el idioma visible de la guía sin recargar. */
+/** ES/EN buttons: switch the guide's visible language without reloading. */
 export function LanguageSwitcher({ initial }: { initial: GuideLanguage }) {
   const ref = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState<GuideLanguage>(initial);
@@ -22,7 +22,7 @@ export function LanguageSwitcher({ initial }: { initial: GuideLanguage }) {
     <div
       ref={ref}
       role="group"
-      aria-label="Idioma / Language / Langue"
+      aria-label="Idioma / Language"
       className="flex gap-1 rounded-full bg-white/90 p-1 shadow-sm backdrop-blur"
     >
       {GUIDE_LANGUAGES.map((lang) => (

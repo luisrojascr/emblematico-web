@@ -18,6 +18,7 @@ function stay(id: string, checkIn: string, checkOut: string, sharedAt: string | 
     timezone: "America/Costa_Rica",
     email: "",
     phone: "",
+    doorCode: "",
   };
 }
 

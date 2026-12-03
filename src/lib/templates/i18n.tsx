@@ -1,90 +1,79 @@
 /**
- * Fixed guide texts in ES/EN/FR. All three languages are rendered and CSS (see
+ * Fixed guide texts in ES/EN. Both languages are rendered and CSS (see
  * `[data-guide-lang]` in globals.css) shows only the chosen one, so switching
  * language needs no new request and keeps the page cache intact.
  * The text the host writes is not translated yet.
  */
 
-export const GUIDE_LANGUAGES = ["es", "en", "fr"] as const;
+export const GUIDE_LANGUAGES = ["es", "en"] as const;
 export type GuideLanguage = (typeof GUIDE_LANGUAGES)[number];
 
 export const GUIDE_TEXT = {
-  welcome: { es: "Bienvenida", en: "Welcome", fr: "Bienvenue" },
-  wifi: { es: "Wi‑Fi", en: "Wi‑Fi", fr: "Wi‑Fi" },
-  network: { es: "Red", en: "Network", fr: "Réseau" },
-  password: { es: "Contraseña", en: "Password", fr: "Mot de passe" },
-  stay: { es: "Tu estadía", en: "Your stay", fr: "Votre séjour" },
-  checkIn: { es: "Llegada", en: "Check-in", fr: "Arrivée" },
-  checkOut: { es: "Salida", en: "Check-out", fr: "Départ" },
+  welcome: { es: "Bienvenida", en: "Welcome" },
+  wifi: { es: "Wi‑Fi", en: "Wi‑Fi" },
+  network: { es: "Red", en: "Network" },
+  password: { es: "Contraseña", en: "Password" },
+  stay: { es: "Tu estadía", en: "Your stay" },
+  checkIn: { es: "Llegada", en: "Check-in" },
+  checkOut: { es: "Salida", en: "Check-out" },
   rules: {
     es: "Reglas de la casa",
     en: "House rules",
-    fr: "Règles de la maison",
   },
-  amenities: { es: "Servicios", en: "Amenities", fr: "Équipements" },
+  amenities: { es: "Servicios", en: "Amenities" },
   recommendations: {
     es: "Recomendaciones",
     en: "Recommendations",
-    fr: "Recommandations",
   },
   tours: {
     es: "Tours recomendados",
     en: "Recommended tours",
-    fr: "Excursions recommandées",
   },
   wellness: {
     es: "Bienestar y gimnasio",
     en: "Wellness and gym",
-    fr: "Bien-être et salle de sport",
   },
   shopping: {
     es: "Compras y servicios",
     en: "Shopping and services",
-    fr: "Courses et services",
   },
-  emergency: { es: "Emergencias", en: "Emergencies", fr: "Urgences" },
-  cleaning: { es: "Limpieza", en: "Cleaning", fr: "Ménage" },
+  emergency: { es: "Emergencias", en: "Emergencies" },
+  cleaning: { es: "Limpieza", en: "Cleaning" },
   minibar: {
     es: "Minibar y precios",
     en: "Minibar and prices",
-    fr: "Minibar et tarifs",
   },
-  taxi: { es: "Taxi", en: "Taxi", fr: "Taxi" },
+  taxi: { es: "Taxi", en: "Taxi" },
   parking: {
     es: "Parqueos cercanos",
     en: "Nearby parking",
-    fr: "Parkings à proximité",
   },
   faq: {
     es: "Preguntas frecuentes",
     en: "Frequently asked questions",
-    fr: "Questions fréquentes",
   },
-  call: { es: "Llamar", en: "Call", fr: "Appeler" },
-  openLink: { es: "Abrir enlace", en: "Open link", fr: "Ouvrir le lien" },
+  call: { es: "Llamar", en: "Call" },
+  openLink: { es: "Abrir enlace", en: "Open link" },
   whatsapp: {
     es: "Escribir por WhatsApp",
     en: "Message us on WhatsApp",
-    fr: "Écrire sur WhatsApp",
   },
   madeWith: {
     es: "Página creada con",
     en: "Page made with",
-    fr: "Page créée avec",
   },
   reportGuide: {
     es: "Reportar esta guía",
     en: "Report this guide",
-    fr: "Signaler ce guide",
   },
-  language: { es: "Idioma", en: "Language", fr: "Langue" },
-  copy: { es: "Copiar", en: "Copy", fr: "Copier" },
-  copied: { es: "Copiada", en: "Copied", fr: "Copié" },
+  language: { es: "Idioma", en: "Language" },
+  copy: { es: "Copiar", en: "Copy" },
+  copied: { es: "Copiada", en: "Copied" },
 } as const satisfies Record<string, Record<GuideLanguage, string>>;
 
 export type GuideTextKey = keyof typeof GUIDE_TEXT;
 
-/** A fixed text in all three languages; CSS shows the active one. */
+/** A fixed text in both languages; CSS shows the active one. */
 export function T({ k }: { k: GuideTextKey }) {
   const text = GUIDE_TEXT[k];
   return (

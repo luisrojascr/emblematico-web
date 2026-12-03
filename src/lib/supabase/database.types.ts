@@ -219,6 +219,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"property_access": {
+                  Row: {
+                    "business_id": string,"door_code": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"door_code": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string,"door_code"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "property_access_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: true
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"qr_codes": {
                   Row: {
                     "business_id": string,"created_at": string,"destination_path": string,"id": string
@@ -273,6 +293,52 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "slug_history_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stay_requests": {
+                  Row: {
+                    "business_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"ip_hash": string,"kind": string,"note": string,"requested_time": string | null,"status": string,"stay_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"ip_hash": string,"kind": string,"note"?: string,"requested_time"?: string | null,"status"?: string,"stay_id": string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"ip_hash"?: string,"kind"?: string,"note"?: string,"requested_time"?: string | null,"status"?: string,"stay_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stay_requests_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stay_requests_stay_id_fkey"
+      columns: ["stay_id"]
+isOneToOne: false
+      referencedRelation: "stays"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stays": {
+                  Row: {
+                    "business_id": string,"check_in_at": string,"check_out_at": string,"created_at": string,"created_by": string | null,"door_code": string | null,"guest_email": string,"guest_name": string,"guest_phone": string,"guests": number,"id": string,"language": string,"link_shared_at": string | null,"occasion": string,"occasion_note": string,"timezone": string,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"check_in_at": string,"check_out_at": string,"created_at"?: string,"created_by"?: string | null,"door_code"?: string | null,"guest_email"?: string,"guest_name": string,"guest_phone"?: string,"guests"?: number,"id"?: string,"language": string,"link_shared_at"?: string | null,"occasion"?: string,"occasion_note"?: string,"timezone"?: string,"token": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"check_in_at"?: string,"check_out_at"?: string,"created_at"?: string,"created_by"?: string | null,"door_code"?: string | null,"guest_email"?: string,"guest_name"?: string,"guest_phone"?: string,"guests"?: number,"id"?: string,"language"?: string,"link_shared_at"?: string | null,"occasion"?: string,"occasion_note"?: string,"timezone"?: string,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stays_business_id_fkey"
       columns: ["business_id"]
 isOneToOne: false
       referencedRelation: "businesses"
@@ -348,6 +414,11 @@ isOneToOne: false
 "create_my_business":
 { Args: { "p_content"?: Json,"p_name": string,"p_slug": string }; Returns: string
                            },
+"create_stay_request":
+{ Args: { "p_ip_hash": string,"p_kind": string,"p_note": string,"p_time": string,"p_token": string }; Returns: {
+              "business_id": string,"duplicate": boolean,"request_id": string,"stay_id": string
+            }[]
+                           },
 "effective_plan":
 { Args: { "p_user_id": string }; Returns: Database["public"]['Enums']["plan_tier"]
                            },
@@ -356,6 +427,9 @@ isOneToOne: false
                            },
 "get_public_page":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"get_stay_guide":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -375,6 +449,9 @@ isOneToOne: false
 "publish_page":
 { Args: { "p_business_id": string,"p_expected_updated_at": string }; Returns: Json
                            },
+"purge_expired_stays":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "release_billing_lock":
 { Args: { "p_token": string,"p_user_id": string }; Returns: boolean
                            },
@@ -382,6 +459,18 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "period_end": string,"previous_plan": Database["public"]['Enums']["plan_tier"],"previous_status": Database["public"]['Enums']["subscription_status"],"user_id": string
             }[]
+                           },
+"stay_door_open":
+{ Args: { "p_check_in_at": string,"p_check_out_at": string,"p_now": string,"p_timezone": string }; Returns: boolean
+                           },
+"stay_link_days":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"stay_retention_days":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"stays_enabled":
+{ Args: { "p_business_id": string }; Returns: boolean
                            },
 "storage_can_insert":
 { Args: { "p_name": string }; Returns: boolean

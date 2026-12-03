@@ -5,10 +5,8 @@ import { heroCopy, type HeroCopy } from "@/lib/stays/occasions";
 import { requestTimeOptions } from "@/lib/stays/requests";
 import { localMoment, nightsBetween } from "@/lib/stays/stage";
 import {
-  STAGES,
   type JourneyConfig,
   type RequestPolicy,
-  type Stage,
   type StageOrAfter,
   type Stay,
 } from "@/lib/stays/types";
@@ -25,24 +23,19 @@ import {
   RequestButton,
   RequestList,
   SheetButton,
+  type GuestRequest,
+  type SendRequest,
 } from "./JourneyRequests";
+import { StageTabs } from "./StageTabs";
 import { accentStyle, cardClass, chipClass, outlineBtn, primaryBtn } from "./styles";
 import {
   JT,
-  L3,
+  EachLanguage,
   REQUEST_TITLE,
   formatClock,
   formatDay,
   jt,
-  type JourneyTextKey,
 } from "./text";
-
-const STEP_KEY: Record<Stage, JourneyTextKey> = {
-  before: "stepBefore",
-  arrival: "stepArrival",
-  during: "stepDuring",
-  departure: "stepDeparture",
-};
 
 /**
  * Personalized top of the guide for a guest with a stay: stage progress, a greeting by
@@ -54,12 +47,18 @@ export function JourneyTop({
   stage,
   config,
   doorCode,
+  requests,
+  send,
 }: {
   stay: Stay;
   stage: StageOrAfter;
   config: JourneyConfig;
   /** Only passed once the stage allows it (see doorCodeVisible). */
   doorCode: string | null;
+  /** What the guest already asked for. */
+  requests?: GuestRequest[];
+  /** Sends a request to the host. Left out for the example stay. */
+  send?: SendRequest;
 }) {
   const tz = stay.timezone;
   const hero = Object.fromEntries(
@@ -112,7 +111,7 @@ export function JourneyTop({
         <CopyButton value={doorCode} />
       </div>
       <p className="text-ink-soft mt-1 text-sm">
-        <L3 render={(lang) => jt("doorUntil", lang, { date: formatDay(stay.checkOutAt, lang, tz) })} />
+        <EachLanguage render={(lang) => jt("doorUntil", lang, { date: formatDay(stay.checkOutAt, lang, tz) })} />
       </p>
       <div className="mt-3">
         <SheetButton kind="broken">
@@ -126,7 +125,7 @@ export function JourneyTop({
         <JT k="doorCode" />
       </h2>
       <p className="text-ink-soft text-sm">
-        <L3
+        <EachLanguage
           render={(lang) =>
             jt("doorLocked", lang, {
               date: formatDay(stay.checkInAt, lang, tz),
@@ -138,9 +137,11 @@ export function JourneyTop({
     </section>
   );
 
-  // After the arrival day the code stays at hand for the rest of the stay: guests go out
-  // and come back. Without a code there is nothing to show (the locked card is for arrival).
-  const codeCard = doorCode ? doorCard : null;
+  // Before the check-in day the card says when the code shows up. From then on the route
+  // passes the code, so a missing one means the property has none: nothing to show.
+  const door = doorCode || stage === "before" ? doorCard : null;
+  // Early check-in can still be asked on the arrival day, never once the stay has started.
+  const earlyOpen = stage === "before" || stage === "arrival";
 
   return (
     <JourneyRequestsProvider
@@ -150,22 +151,22 @@ export function JourneyTop({
         early: requestTimeOptions("early", stay),
         late: requestTimeOptions("late", stay),
       }}
+      initialRequests={requests}
+      send={send}
     >
-      <StageSteps stage={stage} label={jt("stepsLabel", stay.language)} />
-
       <section className="rounded-3xl p-6 shadow-sm" style={accentStyle}>
         <p className="mb-3 inline-block rounded-full bg-black/10 px-3 py-1 text-xs font-semibold">
-          <L3 render={(lang) => hero[lang].tag} />
+          <EachLanguage render={(lang) => hero[lang].tag} />
         </p>
         <h2 className="text-2xl leading-tight [text-wrap:balance]">
-          <L3 render={(lang) => hero[lang].title} />
+          <EachLanguage render={(lang) => hero[lang].title} />
         </h2>
         <p className="mt-2 text-sm opacity-90">
-          <L3 render={(lang) => hero[lang].text} />
+          <EachLanguage render={(lang) => hero[lang].text} />
         </p>
         {stage !== "after" ? (
           <p className="mt-4 text-xs font-semibold opacity-90">
-            <L3
+            <EachLanguage
               render={(lang) =>
                 jt("nights", lang, {
                   from: formatDay(stay.checkInAt, lang, tz),
@@ -178,55 +179,69 @@ export function JourneyTop({
         ) : null}
       </section>
 
-      {stage === "before" ? (
-        <>
-          {wayCard}
-          {doorCard}
-          <PolicyCard
-            kind="early"
-            policy={config.earlyCheckIn}
-            heading={<JT k="arrivalTitle" />}
-            hint={
-              <>
-                <L3 render={(lang) => jt("checkInAt", lang, { time: formatClock(stay.checkInAt, lang, tz) })} />{" "}
-                <JT k="earlyHint" />
-              </>
-            }
-          />
-        </>
-      ) : null}
-
-      {stage === "arrival" ? (
-        <>
-          {doorCard}
-          {wayCard}
-        </>
-      ) : null}
-
-      {stage === "during" ? (
-        <>
-          <QuickHelp />
-          {codeCard}
-        </>
-      ) : null}
-
-      {stage === "departure" ? (
-        <>
-          <Checklist />
-          <PolicyCard
-            kind="late"
-            policy={config.lateCheckOut}
-            heading={<JT k="moreTime" />}
-            hint={
-              <>
-                <L3 render={(lang) => jt("checkOutAt", lang, { time: formatClock(stay.checkOutAt, lang, tz) })} />{" "}
-                <JT k="lateHint" />
-              </>
-            }
-          />
-          {codeCard}
-        </>
-      ) : null}
+      <StageTabs
+        stage={stage}
+        label={jt("stepsLabel", stay.language)}
+        panels={{
+          before: (
+            <>
+              {wayCard}
+              {door}
+              {earlyOpen ? (
+                <PolicyCard
+                  kind="early"
+                  policy={config.earlyCheckIn}
+                  heading={<JT k="arrivalTitle" />}
+                  hint={
+                    <>
+                      <EachLanguage
+                        render={(lang) =>
+                          jt("checkInAt", lang, { time: formatClock(stay.checkInAt, lang, tz) })
+                        }
+                      />{" "}
+                      <JT k="earlyHint" />
+                    </>
+                  }
+                />
+              ) : null}
+            </>
+          ),
+          arrival: (
+            <>
+              {door}
+              {wayCard}
+            </>
+          ),
+          // After the arrival day the code stays at hand: guests go out and come back.
+          during: (
+            <>
+              <QuickHelp />
+              {door}
+            </>
+          ),
+          departure: (
+            <>
+              <Checklist />
+              <PolicyCard
+                kind="late"
+                policy={config.lateCheckOut}
+                heading={<JT k="moreTime" />}
+                hint={
+                  <>
+                    <EachLanguage
+                      render={(lang) =>
+                        jt("checkOutAt", lang, { time: formatClock(stay.checkOutAt, lang, tz) })
+                      }
+                    />{" "}
+                    <JT k="lateHint" />
+                  </>
+                }
+              />
+              {door}
+            </>
+          ),
+        }}
+      />
 
       <RequestList />
 
@@ -236,37 +251,6 @@ export function JourneyTop({
 
       {stage !== "after" ? <HelpBar /> : null}
     </JourneyRequestsProvider>
-  );
-}
-
-/** Four-step progress bar; steps already lived are dimmed, the current one is bold. */
-function StageSteps({ stage, label }: { stage: StageOrAfter; label: string }) {
-  const current = stage === "after" ? STAGES.length : STAGES.indexOf(stage);
-  return (
-    <nav aria-label={label} className="px-1">
-      <ol className="flex gap-1.5">
-        {STAGES.map((step, index) => {
-          const state = index < current ? "done" : index === current ? "now" : "todo";
-          return (
-            <li key={step} className="min-w-0 flex-1" aria-current={state === "now" ? "step" : undefined}>
-              <span
-                className={`block h-1.5 rounded-full ${state === "todo" ? "bg-black/10" : ""}`}
-                style={
-                  state === "todo"
-                    ? undefined
-                    : { backgroundColor: "var(--accent)", opacity: state === "done" ? 0.55 : 1 }
-                }
-              />
-              <span
-                className={`mt-1.5 block truncate text-xs ${state === "now" ? "font-semibold" : "text-ink-soft"}`}
-              >
-                <JT k={STEP_KEY[step]} />
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
   );
 }
 

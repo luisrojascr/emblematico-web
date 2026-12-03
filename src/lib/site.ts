@@ -7,7 +7,7 @@ export const SITE = {
   name: "emblemático",
   tagline: "Una mejor bienvenida para tu alojamiento.",
   description:
-    "Guía digital para huéspedes en español, inglés y francés, conectada a una pieza de bienvenida impresa en 3D. Soluciones para alojamientos turísticos independientes en Costa Rica.",
+    "Guía digital para huéspedes en español e inglés, conectada a una pieza de bienvenida impresa en 3D. Soluciones para alojamientos turísticos independientes en Costa Rica.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? PRODUCTION_ORIGIN,
   productionOrigin: PRODUCTION_ORIGIN,
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "50688997060",

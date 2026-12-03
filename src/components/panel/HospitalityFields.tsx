@@ -938,11 +938,10 @@ export function HospitalityFields({
           >
             <option value="es">{"Español"}</option>
             <option value="en">{"English"}</option>
-            <option value="fr">{"Français"}</option>
           </select>
           <p className="text-ink-soft text-xs">
             {t(
-              "La guía abre en este idioma. Tus huéspedes pueden cambiar a ES/EN/FR; tu texto se muestra en otros idiomas si lo traduces abajo.",
+              "La guía abre en este idioma. Tus huéspedes pueden cambiar entre español e inglés; tu texto se muestra en el otro idioma si lo traduces abajo.",
             )}
           </p>
         </div>

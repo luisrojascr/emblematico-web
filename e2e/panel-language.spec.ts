@@ -20,17 +20,14 @@ test("dashboard language persists through navigation and reload and preserves un
   await expect(page.getByLabel("Dashboard language")).toHaveValue("en");
 
   await page.getByLabel("Name", { exact: true }).fill("Nombre sin guardar");
-  await page.getByLabel("Dashboard language").selectOption("fr");
+  await page.getByLabel("Dashboard language").selectOption("es");
   await expect(
-    page.getByRole("heading", { name: "Paramètres", exact: true }),
+    page.getByRole("heading", { name: "Configuración", exact: true }),
   ).toBeVisible();
-  await expect(page.getByLabel("Nom", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(
     "Nombre sin guardar",
   );
-  await page.reload();
-  await expect(page.getByLabel("Langue du tableau de bord")).toHaveValue("fr");
 
-  await page.getByLabel("Langue du tableau de bord").selectOption("es");
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(page.getByLabel("Idioma del panel")).toHaveValue("es");
   await expect(

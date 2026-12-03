@@ -129,7 +129,7 @@ export const PLANS: readonly Plan[] = [
     summary: "Lo necesario para dar una bienvenida clara y ordenada.",
     includes: [
       "Hasta 3 alojamientos",
-      "Hasta 3 idiomas de traducción",
+      "Guía bilingüe: español e inglés",
       {
         label: `Incluye los ${STANDARD_SERVICES.length} servicios estándar`,
         items: STANDARD_SERVICES,
